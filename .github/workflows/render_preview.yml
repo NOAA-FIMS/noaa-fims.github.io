@@ -39,6 +39,21 @@ jobs:
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
+      - name: Checkout FIMS repo
+        uses: actions/checkout@v4
+        with:
+          repository: NOAA-FIMS/FIMS
+          ref: main
+          path: _fims_src
+
+      - name: Build FIMS equation catalog
+        env:
+          FIMS_EQ_CSV_OUT: ${{ github.workspace }}/get-started/fims_equation_catalog.csv
+          FIMS_EQ_HTML_OUT: ${{ github.workspace }}/get-started/fims_equation_catalog_raw.html
+        run: |
+          cd _fims_src
+          Rscript visualizations/equation-catalog/output/generate-equation-catalog.R
+
       - name: Make safe branch name
         id: vars
         run: |

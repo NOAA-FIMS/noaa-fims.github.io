@@ -97,9 +97,9 @@ website:
         - text: "Documentation"
           href: get-started/documentation.qmd
           icon: book
-        # - text: "Equations"
-          # href: get-started/equations.qmd
-          # icon: x-square
+        - text: "Equations"
+          href: get-started/equations.qmd
+          icon: x-square
         - text: "Tutorials"
           href: get-started/tutorials.qmd
           icon: mortarboard
