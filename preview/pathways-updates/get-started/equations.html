@@ -49,9 +49,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-5742269e1ea2de7b7e2e7e2cbcaf2a68.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-5cca1f0c6a5af1af9a6fe1a3c45e81e9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-d16cb7fff6178b7e67ad25aa020fdd1b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-5cca1f0c6a5af1af9a6fe1a3c45e81e9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-7d63217c0fab2774d6585fa28656b3cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-3738c0ed1e1cf7dd46f131f183ad78ab.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-7d63217c0fab2774d6585fa28656b3cd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -432,28 +432,131 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div id="equation-catalog-root"></div>
+<div id="equation-catalog-root">
+  <p>Loading equation catalog...</p>
+</div>
+
+<script>
+window.MathJax = window.MathJax || {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']]
+  },
+  chtml: {
+    scale: 1,
+    matchFontHeight: false
+  }
+};
+</script>
+<script async="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
 <script>
 fetch("fims_equation_catalog_raw.html")
   .then(r => {
-    if (!r.ok) throw new Error("HTTP error " + r.status);
+    if (!r.ok) throw new Error("HTTP " + r.status + " " + r.statusText);
     return r.text();
   })
   .then(html => {
-    // Pull only cards from prototype html
     const doc = new DOMParser().parseFromString(html, "text/html");
-    const grid = doc.querySelector(".grid");
     const root = document.getElementById("equation-catalog-root");
-    if (grid) {
-      root.innerHTML = "";
-      // Rewrap cards in Quarto-friendly container
-      const section = document.createElement("section");
-      section.className = "fims-equation-grid";
-      section.innerHTML = grid.innerHTML;
-      root.appendChild(section);
-      if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise();
-    } else {
+    const bodyChildren = Array.from(doc.body.children);
+
+    // Filter out <script> elements from parsed body so we can execute our own wiring
+    const contentNodes = bodyChildren.filter(el => el.tagName.toLowerCase() !== "script");
+
+    if (contentNodes.length === 0) {
       root.innerHTML = "<p>Equation catalog not available.</p>";
+      return;
+    }
+
+    root.innerHTML = "";
+    contentNodes.forEach(node => {
+      // Skip redundant <h1> if Quarto page already renders title
+      if (node.classList && node.classList.contains("catalog-header")) {
+        const h1 = node.querySelector("h1");
+        if (h1) h1.remove();
+      }
+      root.appendChild(node);
+    });
+
+    // Wire up search, filter, and module badges
+    const searchInput = document.getElementById("equation-search");
+    const moduleFilter = document.getElementById("module-filter");
+    const searchCount = document.getElementById("search-count");
+    const searchEmpty = document.getElementById("search-empty");
+    const cards = Array.from(root.querySelectorAll(".equation-card"));
+
+    if (moduleFilter) {
+      const modules = [...new Set(cards.map(card => card.dataset.module).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      modules.forEach(module => {
+        const option = document.createElement("option");
+        option.value = module;
+        option.textContent = module;
+        moduleFilter.appendChild(option);
+      });
+    }
+
+    const searchRecords = cards.map(card => ({
+      card,
+      text: (card.dataset.search || "").toLowerCase()
+    }));
+
+    function filterEquations() {
+      const terms = searchInput ? searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean) : [];
+      const selectedModule = moduleFilter ? moduleFilter.value : "";
+      let matches = 0;
+
+      searchRecords.forEach(({ card, text }) => {
+        const visible = (!selectedModule || card.dataset.module === selectedModule) &&
+          terms.every(term => text.includes(term));
+        card.hidden = !visible;
+        if (visible) matches++;
+      });
+
+      if (searchCount) {
+        searchCount.textContent = (terms.length || selectedModule)
+          ? `${matches} of ${cards.length} equations`
+          : `${cards.length} equations`;
+      }
+      if (searchEmpty) {
+        searchEmpty.hidden = matches !== 0;
+      }
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener("input", filterEquations);
+    }
+    if (moduleFilter) {
+      moduleFilter.addEventListener("change", filterEquations);
+    }
+
+    cards.forEach(card => {
+      const badge = card.querySelector(".module-badge");
+      if (badge) {
+        badge.addEventListener("click", () => {
+          if (moduleFilter) {
+            moduleFilter.value = card.dataset.module;
+            filterEquations();
+          }
+        });
+      }
+    });
+
+    const clearBtn = document.getElementById("clear-search");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        if (searchInput) searchInput.value = "";
+        if (moduleFilter) moduleFilter.value = "";
+        filterEquations();
+        if (searchInput) searchInput.focus();
+      });
+    }
+
+    filterEquations();
+
+    // Render MathJax equations
+    if (window.MathJax?.typesetPromise) {
+      window.MathJax.typesetPromise([root]).catch(err => console.error("MathJax error:", err));
     }
   })
   .catch(err => {

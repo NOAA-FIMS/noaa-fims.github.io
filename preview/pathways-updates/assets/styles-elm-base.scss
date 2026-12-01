@@ -828,35 +828,277 @@ div.quarto-post .metadata {
   }
  
   /* =========================================================
-   Equations page formatting since it comes from output from the
-   FIMS repo
+   Equations page formatting
+   Matches FIMS repo generator styling aligned with Quarto theme cards
    ========================================================= */
-  .fims-equation-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1rem;
-}
+  .catalog-info {
+    color: var(--bs-secondary-color, #4a636c);
+    margin: 0.4rem 0;
+    font-size: 0.95rem;
+  }
+  .catalog-info h2 {
+    color: var(--bs-primary, #0e6876);
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0.5rem 0 0.2rem;
+  }
+  .catalog-info p {
+    max-width: 900px;
+    line-height: 1.5;
+    margin: 0 0 0.5rem;
+  }
 
-.fims-equation-grid .equation-card {
-  border: 1px solid var(--bs-border-color);
-  border-radius: .5rem;
-  padding: 1rem;
-  background: var(--bs-body-bg);
-}
+  .version-notice {
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: var(--bs-tertiary-bg, #eff4f6);
+    border-left: 3px solid var(--bs-primary, #0e6876);
+    padding: 0.75rem 1rem;
+    margin: 1rem 0 1.5rem;
+    color: var(--bs-body-color, #213f4b);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    border-radius: 0 4px 4px 0;
+  }
+  .version-notice p {
+    margin: 0;
+  }
+  .version-notice strong {
+    display: block;
+    margin-bottom: 0.15rem;
+  }
 
-.fims-equation-grid .equation-card h2 {
-  font-size: 1.1rem;
-  margin: .4rem 0 .5rem 0;
-}
+  .search-controls {
+    margin-bottom: 1.5rem;
+  }
+  .search-controls label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .search-row {
+    display: grid;
+    grid-template-columns: minmax(0, 12fr) minmax(0, 5fr) auto;
+    gap: 0.75rem;
+    align-items: end;
+  }
+  .search-field {
+    min-width: 0;
+  }
+  .search-row input,
+  .search-row select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 2.75rem;
+    padding: 0.6rem;
+    font: inherit;
+    border: 1px solid var(--bs-border-color, #cfd5d8);
+    border-radius: 4px;
+    color: var(--bs-body-color, inherit);
+    background: var(--bs-body-bg, #ffffff);
+  }
+  .search-row input:focus-visible,
+  .search-row select:focus-visible {
+    outline: 3px solid var(--bs-primary, #0e6876);
+    outline-offset: 2px;
+  }
+  .search-row button {
+    height: 2.75rem;
+    padding: 0.6rem 0.25rem;
+    font: inherit;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+    color: var(--bs-primary, #0e6876);
+    text-decoration: underline;
+  }
+  .search-controls p {
+    color: var(--bs-secondary-color, #4a636c);
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+  }
 
-.fims-equation-grid .equation-meta span {
-  display: inline-block;
-  font-size: .75rem;
-  padding: .15rem .5rem;
-  border-radius: 999px;
-  background: var(--bs-tertiary-bg);
-  margin-right: .35rem;
-}
+  .fims-equation-grid,
+  #equation-catalog-root .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  .fims-equation-grid .equation-card,
+  #equation-catalog-root .equation-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--bs-border-color, rgba(0, 0, 0, 0.1));
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+    background: var(--bs-body-bg, #ffffff);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+
+  .fims-equation-grid .equation-card:hover,
+  #equation-catalog-root .equation-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .fims-equation-grid .equation-card[hidden],
+  #equation-catalog-root .equation-card[hidden] {
+    display: none !important;
+  }
+
+  .fims-equation-grid .equation-card h2,
+  #equation-catalog-root .equation-card h2 {
+    font-size: 1.15rem;
+    line-height: 1.35;
+    color: var(--bs-primary, #0e6876);
+    margin: 0.5rem 0 0.4rem;
+    font-family: $font-family-heading;
+  }
+
+  .fims-equation-grid .equation-meta,
+  #equation-catalog-root .equation-meta {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .fims-equation-grid .module-badge,
+  #equation-catalog-root .module-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #ffffff !important;
+    background: var(--module-badge-color, #213f4b);
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .fims-equation-grid .module-badge:hover,
+  #equation-catalog-root .module-badge:hover {
+    text-decoration: underline;
+    opacity: 0.95;
+  }
+
+  .fims-equation-grid .module-badge:focus-visible,
+  #equation-catalog-root .module-badge:focus-visible {
+    outline: 3px solid var(--bs-body-color, #213f4b);
+    outline-offset: 3px;
+  }
+
+  .equation-card[data-module='Selectivity'] { --module-badge-color: #0072B2; }
+  .equation-card[data-module='Recruitment'] { --module-badge-color: #875D00; }
+  .equation-card[data-module='Models'] { --module-badge-color: #007653; }
+  .equation-card[data-module='Distributions'] { --module-badge-color: #B34D00; }
+  .equation-card[data-module='Common'] { --module-badge-color: #236C91; }
+  .equation-card[data-module='Growth'] { --module-badge-color: #9B4678; }
+  .equation-card[data-module='Maturity'] { --module-badge-color: #716800; }
+
+  .fims-equation-grid .meaning,
+  #equation-catalog-root .meaning {
+    color: var(--bs-body-color, #213f4b);
+    font-size: 0.95rem;
+    line-height: 1.45;
+    margin: 0.35rem 0 0.65rem;
+  }
+
+  .fims-equation-grid .equation,
+  #equation-catalog-root .equation {
+    overflow-x: auto;
+    padding: 0.5rem 0.75rem;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+    border-radius: 6px;
+    font-size: 1rem;
+    margin: 0.35rem 0;
+  }
+
+  .fims-equation-grid .equation mjx-container[display='true'],
+  #equation-catalog-root .equation mjx-container[display='true'] {
+    margin: 0.5em 0 !important;
+  }
+
+  .fims-equation-grid .equation pre,
+  #equation-catalog-root .equation pre {
+    margin: 0.5em 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    white-space: pre;
+  }
+
+  .fims-equation-grid .source,
+  #equation-catalog-root .source {
+    font-size: 0.8rem;
+    color: var(--bs-secondary-color, #60757e);
+    margin-top: auto;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--bs-border-color-translucent, rgba(0, 0, 0, 0.06));
+    overflow-wrap: anywhere;
+  }
+
+  .fims-equation-grid .source a,
+  #equation-catalog-root .source a {
+    color: var(--bs-primary, #0e6876);
+  }
+
+  .fims-equation-grid .source details,
+  #equation-catalog-root .source details {
+    margin-top: 0.3rem;
+  }
+
+  .fims-equation-grid .source summary,
+  #equation-catalog-root .source summary {
+    cursor: pointer;
+    width: fit-content;
+  }
+
+  .fims-equation-grid .source p,
+  #equation-catalog-root .source p {
+    margin: 0.35rem 0 0;
+    line-height: 1.45;
+  }
+
+  .fims-equation-grid .source pre,
+  #equation-catalog-root .source pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0.35rem 0 0;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+    padding: 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+  }
+
+  .fims-equation-grid .source :focus-visible,
+  #equation-catalog-root .source :focus-visible {
+    outline: 3px solid var(--bs-primary, #0e6876);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .search-row {
+      grid-template-columns: 1fr;
+    }
+    .search-row button {
+      justify-self: start;
+    }
+    .fims-equation-grid,
+    #equation-catalog-root .grid {
+      grid-template-columns: 1fr;
+      grid-auto-rows: auto;
+    }
+  }
 
   /* =========================================================
    ACCESSIBILITY FIX: HEADLESS SCANNER CONTRAST BUG
