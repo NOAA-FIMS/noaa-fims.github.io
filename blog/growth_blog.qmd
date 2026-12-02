@@ -33,7 +33,7 @@ The [FIMS growth estimation vignette](https://noaa-fims.github.io/FIMS/articles/
 
 ## Where Does Growth Go From Here?
 
-While adding growth estimation to FIMS is an exciting step, we recognize that assessors utilize a variety of growth functions in stock assessments. One of the next priorities is expanding the available growth parameterizations and approaches for calculating length-at-age variability. This includes adding the traditional von Bertalanffy parameterization and support for the delta method as an alternative calculation of variability in laa. Unlike the current linear-interpolation approach, the delta method uses the variation and covariance in growth parameters among individual fish to approximate length-at-age variability.
+While adding growth estimation to FIMS is an exciting step, we recognize that assessors utilize a variety of growth functions in stock assessments. One of the next priorities is expanding the available growth parameterizations and approaches for calculating length-at-age variability. This includes adding the traditional von Bertalanffy parameterization and support for the delta method as an alternative calculation of variability in `laa`. Unlike the current linear-interpolation approach, the delta method uses the variation and covariance in growth parameters among individual fish to approximate length-at-age variability.
 
 There are also plans to expand the types of data that FIMS can use to inform growth estimation, such as conditional-age-at-length (CAAL) data. These data describe the distribution of ages within length bins and would provide additional information on the relationship between age and length.
 
