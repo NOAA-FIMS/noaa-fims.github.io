@@ -147,15 +147,15 @@ Contributors are listed below with profile links.
 </tr>
 <tr>
 <td style="padding:12px; text-align: center; vertical-align: top;">
-  <a href="https://github.com/nathanvaughan-NOAA">
-    <img src="https://avatars.githubusercontent.com/u/53061482?v=4" alt="nathanvaughan-NOAA avatar" width="80" height="80" style="border-radius: 8px;" />
-    <br/><sub>nathanvaughan-NOAA</sub>
-  </a>
-</td>
-<td style="padding:12px; text-align: center; vertical-align: top;">
   <a href="https://github.com/grantdadams">
     <img src="https://avatars.githubusercontent.com/u/25754306?v=4" alt="grantdadams avatar" width="80" height="80" style="border-radius: 8px;" />
     <br/><sub>grantdadams</sub>
+  </a>
+</td>
+<td style="padding:12px; text-align: center; vertical-align: top;">
+  <a href="https://github.com/nathanvaughan-NOAA">
+    <img src="https://avatars.githubusercontent.com/u/53061482?v=4" alt="nathanvaughan-NOAA avatar" width="80" height="80" style="border-radius: 8px;" />
+    <br/><sub>nathanvaughan-NOAA</sub>
   </a>
 </td>
 <td style="padding:12px; text-align: center; vertical-align: top;">
@@ -165,15 +165,15 @@ Contributors are listed below with profile links.
   </a>
 </td>
 <td style="padding:12px; text-align: center; vertical-align: top;">
-  <a href="https://github.com/Eshaan-byte">
-    <img src="https://avatars.githubusercontent.com/u/146680427?v=4" alt="Eshaan-byte avatar" width="80" height="80" style="border-radius: 8px;" />
-    <br/><sub>Eshaan-byte</sub>
-  </a>
-</td>
-<td style="padding:12px; text-align: center; vertical-align: top;">
   <a href="https://github.com/awilnoaa">
     <img src="https://avatars.githubusercontent.com/u/167116769?v=4" alt="awilnoaa avatar" width="80" height="80" style="border-radius: 8px;" />
     <br/><sub>awilnoaa</sub>
+  </a>
+</td>
+<td style="padding:12px; text-align: center; vertical-align: top;">
+  <a href="https://github.com/Eshaan-byte">
+    <img src="https://avatars.githubusercontent.com/u/146680427?v=4" alt="Eshaan-byte avatar" width="80" height="80" style="border-radius: 8px;" />
+    <br/><sub>Eshaan-byte</sub>
   </a>
 </td>
 <td style="padding:12px; text-align: center; vertical-align: top;">
@@ -267,6 +267,12 @@ Contributors are listed below with profile links.
   </a>
 </td>
 <td style="padding:12px; text-align: center; vertical-align: top;">
+  <a href="https://github.com/codeafridi">
+    <img src="https://avatars.githubusercontent.com/u/177653516?v=4" alt="codeafridi avatar" width="80" height="80" style="border-radius: 8px;" />
+    <br/><sub>codeafridi</sub>
+  </a>
+</td>
+<td style="padding:12px; text-align: center; vertical-align: top;">
   <a href="https://github.com/LNo-cz">
     <img src="https://avatars.githubusercontent.com/u/174143032?v=4" alt="LNo-cz avatar" width="80" height="80" style="border-radius: 8px;" />
     <br/><sub>LNo-cz</sub>
@@ -290,14 +296,14 @@ Contributors are listed below with profile links.
     <br/><sub>RicardoYin01</sub>
   </a>
 </td>
+</tr>
+<tr>
 <td style="padding:12px; text-align: center; vertical-align: top;">
   <a href="https://github.com/samanthatrueman">
     <img src="https://avatars.githubusercontent.com/u/128397054?v=4" alt="samanthatrueman avatar" width="80" height="80" style="border-radius: 8px;" />
     <br/><sub>samanthatrueman</sub>
   </a>
 </td>
-</tr>
-<tr>
 <td style="padding:12px; text-align: center; vertical-align: top;">
   <a href="https://github.com/Srajald">
     <img src="https://avatars.githubusercontent.com/u/99940237?v=4" alt="Srajald avatar" width="80" height="80" style="border-radius: 8px;" />
