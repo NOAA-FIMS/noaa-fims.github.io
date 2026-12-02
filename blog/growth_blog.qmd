@@ -29,7 +29,7 @@ This work also introduced a new size subsystem and growth-derived age-to-length 
 
 ## What Users Can Test Now
 
-The [FIMS growth estimation vignette](https://noaa-fims.github.io/FIMS/articles/fims-growth-vonb-schnute.html) includes a worked example that we encourage users to try. The vignette walks users through configuring the growth module, fitting the model, examining outputs, and exploring the age-to-length conversion. As you explore the new pathway, consider what works well, what could be improved, and any challenges you encounter while using it with your assessment data.
+The [FIMS growth estimation vignette](https://noaa-fims.github.io/FIMS/articles/fims-growth-vonb-schnute.html) includes a worked example that we encourage users to try. The vignette walks users through configuring the growth module, fitting the model, examining outputs, and exploring the age-to-length conversion. As you explore the new pathway, consider what works well, what could be improved, and any challenges you encounter while using it with your assessment data. Please post your thoughts, suggestions, and challenges in the discussion section of this blog post at the bottom of this page.
 
 ## Where Does Growth Go From Here?
 
