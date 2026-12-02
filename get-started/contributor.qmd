@@ -35,7 +35,7 @@ header-includes: >
 
 [<i class="bi bi-chat-text" aria-hidden="true"></i> Get involved in GitHub discussions](https://github.com/orgs/NOAA-FIMS/discussions/){.fims-btn-small .fims-task-btn target="_blank"}
 
-[<i class="bi bi-envelope" aria-hidden="true"></i> Subscribe to our weekly newsletter](https://github.com/orgs/NOAA-FIMS/discussions/1461#discussioncomment-17065818){.fims-btn-small .fims-task-btn target="_blank"}
+[<i class="bi bi-envelope" aria-hidden="true"></i> Subscribe to our newsletter](https://github.com/orgs/NOAA-FIMS/discussions/1461#discussioncomment-17065818){.fims-btn-small .fims-task-btn target="_blank"}
 
 [<i class="bi bi-calendar-week" aria-hidden="true"></i> View and add the FIMS calendar, especially Code Clubs!](/about/calendar.html){.fims-btn-small .fims-task-btn}
 :::
