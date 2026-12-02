@@ -1,10 +1,6 @@
 [
   {
-    "listing": "/resources/resources.html",
-    "items": []
-  },
-  {
-    "listing": "/resources/packages.html",
+    "listing": "/get-started/packages.html",
     "items": []
   },
   {
@@ -55,5 +51,9 @@
       "/blog/07.28.2025.html",
       "/blog/07.21.2025.html"
     ]
+  },
+  {
+    "listing": "/get-started/resources.html",
+    "items": []
   }
 ]
