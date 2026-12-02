@@ -1278,7 +1278,7 @@
     "href": "blog/growth_blog.html#what-users-can-test-now",
     "title": "Growth Estimation Enters FIMS",
     "section": "What Users Can Test Now",
-    "text": "What Users Can Test Now\nThe FIMS growth estimation vignette includes a worked example that we encourage users to try. The vignette walks users through configuring the growth module, fitting the model, examining outputs, and exploring the age-to-length conversion. As you explore the new pathway, consider what works well, what could be improved, and any challenges you encounter while using it with your assessment data."
+    "text": "What Users Can Test Now\nThe FIMS growth estimation vignette includes a worked example that we encourage users to try. The vignette walks users through configuring the growth module, fitting the model, examining outputs, and exploring the age-to-length conversion. As you explore the new pathway, consider what works well, what could be improved, and any challenges you encounter while using it with your assessment data. Please post your thoughts, suggestions, and challenges in the discussion section of this blog post at the bottom of this page."
   },
   {
     "objectID": "blog/growth_blog.html#where-does-growth-go-from-here",
