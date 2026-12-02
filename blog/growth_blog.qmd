@@ -1,0 +1,77 @@
+---
+title: "Growth Estimation Enters FIMS"
+subtitle: "Welcome to the FIMS Growth Era: a first implementation of growth estimation and a roadmap for what comes next"
+author: "Dr. Adrianne Wilson"
+date: "December 03, 2026"
+categories:
+  - learn
+  - growth
+---
+
+## An Early Gift for FIMS Users
+
+Dear FIMS users, the wait is over: growth estimation is officially in FIMS! As a scientist who has spent countless hours extracting otoliths and reading bands to build a well-anchored growth curve, I’m especially happy about this milestone. Users can now estimate a von Bertalanffy-Schnute growth curve directly in FIMS, taking the first step toward a more flexible growth module.
+
+
+## Why Growth Estimation Matters
+
+Growth estimation is a key component of a stock assessment model. It links biological observations to model predictions and influences how information about fish size, weight, and population structure moves through the assessment. With this first implementation in FIMS, users can now estimate growth inside the model through the `VonBertalanffySchnute` pathway. Below, we describe what is available to users now, what is still in development, and we ask users what growth features they would like to see next. After reading, make sure to share your thoughts in the comments.
+
+![Simulated lengths-at-age (black points), the true von Bertalanffy curve used to generate the data (red line), and the fitted von Bertalanffy curve from FIMS (blue line).](images/growth_blog_vonb_curve.png){fig-alt="Scatterplot of simulated length-at-age observations shown as black points, with age on the x-axis and length on the y-axis. The fitted FIMS growth curve is shown in blue, the true growth curve in red, and the true asymptotic length as a black dotted horizontal line. Both growth curves increase with age before gradually leveling off."}
+
+## `Schnute` has entered the chat
+
+The first pathway available in FIMS for growth estimation uses the `VonBertalanffySchnute` parameterization. This option was selected because von Bertalanffy-style growth is already familiar to many stock assessment users, especially those who have worked with Stock Synthesis 3. By default, this pathway estimates three key growth parameters: `mean_length_young`, `mean_length_old`, and `growth_coefficient`. These correspond to `L1`, `L2`, and `k` in SS3’s two-reference-age von Bertalanffy parameterization. The fixed reference ages `A1` and `A2` are specified through `reference_age_for_length_young` and `reference_age_for_length_old`. Users have the option to fix parameters at supplied values or estimate them during model fitting. Currently, FIMS evaluates growth once per year, without accounting for changes in length within the year.
+
+Together with the specified length-at-age variability and length-weight relationship, the growth parameters are used to generate mean length-at-age (`laa`), standard deviation of length-at-age (`sd_laa`), and weight-at-age (`waa`). Currently, FIMS calculates length-at-age variability through linear interpolation between the user-specified standard deviations `length_at_age_sd_young` and `length_at_age_sd_old` using predicted mean `laa`.
+
+This work also introduced a new size subsystem and growth-derived age-to-length conversion pathway. The goal is to move FIMS toward a cleaner separation between population biology and fleet observations, where fleets observe the population biology rather than directly defining the biology. To accomplish this, the size subsystem adds a separate biological size grid for the population while allowing fleets to retain their own observation bins. Using the predicted `laa` and its variability, FIMS calculates probabilities on the biological grid and maps them to each fleet’s bins to predict length compositions. This allows users to estimate growth without supplying a fixed age-to-length conversion matrix.
+
+## What Users Can Test Now
+
+The [FIMS growth estimation vignette](https://noaa-fims.github.io/FIMS/articles/fims-growth-vonb-schnute.html) includes a worked example that we encourage users to try. The vignette walks users through configuring the growth module, fitting the model, examining outputs, and exploring the age-to-length conversion. As you explore the new pathway, consider what works well, what could be improved, and any challenges you encounter while using it with your assessment data. Please post your thoughts, suggestions, and challenges in the discussion section of this blog post at the bottom of this page.
+
+## Where Does Growth Go From Here?
+
+While adding growth estimation to FIMS is an exciting step, we recognize that assessors utilize a variety of growth functions in stock assessments. One of the next priorities is expanding the available growth parameterizations and approaches for calculating length-at-age variability. This includes adding the traditional von Bertalanffy parameterization and support for the delta method as an alternative calculation of variability in `laa`. Unlike the current linear-interpolation approach, the delta method uses the variation and covariance in growth parameters among individual fish to approximate length-at-age variability.
+
+There are also plans to expand the types of data that FIMS can use to inform growth estimation, such as conditional-age-at-length (`caal`) data. These data describe the distribution of ages within length bins and would provide additional information on the relationship between age and length.
+
+These are a few of the areas we hope to expand as growth development continues. We also plan to continue testing and validating these new features against established stock assessment models to ensure they perform as expected. As we look forward to future development, we would love to hear from FIMS users! Your feedback will help us prioritize features that are most useful to assessors. What growth functions or other capabilities would you like to see? Don't forget to join the discussion in the comments below and help shape what's next for growth in FIMS!
+## Meet the Blogger 👋🏾
+
+![](images/MeetTheBlogger_Adrianne.jpg){fig-alt="Portrait of Dr. Adrianne Wilson holding a fish" width=200 fig-align="center"}
+
+**Name & Title:** Dr. Adrianne Wilson, Stock Assessment Modeler
+
+**Biography:** Dr. Adrianne Wilson joined the FIMS team in September 2025, bringing a background in marine biology, fisheries science, and environmental DNA (eDNA) research. She holds a Ph.D. in Marine Biology and Ecology from the University of Miami. Her research interests include fish growth and population dynamics, marine ecosystem monitoring, and developing tools to improve fisheries assessments and management.
+
+```{=html}
+<script src="https://giscus.app/client.js"
+        data-repo="noaa-fims/FIMS"
+        data-repo-id="R_kgDOGvEn5A"
+        data-category="Blog discussions"
+        data-category-id="DIC_kwDOGvEn5M4C-hls"
+        data-mapping="pathname"
+        data-strict="1"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="preferred_color_scheme"
+        data-lang="en"
+        crossorigin="anonymous"
+        async>
+</script>
+```
+<style>
+figcaption {
+  color: var(--bs-body-color);
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0.5rem 0 1rem;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+</style>
