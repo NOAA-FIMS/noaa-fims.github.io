@@ -39,7 +39,7 @@ There are also plans to expand the types of data that FIMS can use to inform gro
 
 These are a few of the areas we hope to expand as growth development continues. We also plan to continue testing and validating these new features against established stock assessment models to ensure they perform as expected. As we look forward to future development, we would love to hear from FIMS users! Your feedback will help us prioritize features that are most useful to assessors. What growth functions or other capabilities would you like to see? Let us know in the comments below and help us shape what’s next for growth in FIMS.
 
-## Meet the Blogger
+## Meet the Blogger 👋🏿
 
 ![](images/MeetTheBlogger_Adrianne.jpg){fig-alt="Portrait of Dr. Adrianne Wilson holding a fish" width=200 fig-align="center"}
 
