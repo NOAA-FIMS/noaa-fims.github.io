@@ -1,0 +1,139 @@
+---
+title: "FIMS Equation Catalog"
+---
+
+```{=html}
+<div id="equation-catalog-root">
+  <p>Loading equation catalog...</p>
+</div>
+
+<script>
+window.MathJax = window.MathJax || {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']]
+  },
+  chtml: {
+    scale: 1,
+    matchFontHeight: false
+  }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<script>
+fetch("fims_equation_catalog_raw.html")
+  .then(r => {
+    if (!r.ok) throw new Error("HTTP " + r.status + " " + r.statusText);
+    return r.text();
+  })
+  .then(html => {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const root = document.getElementById("equation-catalog-root");
+    const bodyChildren = Array.from(doc.body.children);
+
+    // Filter out <script> elements from parsed body so we can execute our own wiring
+    const contentNodes = bodyChildren.filter(el => el.tagName.toLowerCase() !== "script");
+
+    if (contentNodes.length === 0) {
+      root.innerHTML = "<p>Equation catalog not available.</p>";
+      return;
+    }
+
+    root.innerHTML = "";
+    contentNodes.forEach(node => {
+      // Skip redundant <h1> if Quarto page already renders title
+      if (node.classList && node.classList.contains("catalog-header")) {
+        const h1 = node.querySelector("h1");
+        if (h1) h1.remove();
+      }
+      root.appendChild(node);
+    });
+
+    // Wire up search, filter, and module badges
+    const searchInput = document.getElementById("equation-search");
+    const moduleFilter = document.getElementById("module-filter");
+    const searchCount = document.getElementById("search-count");
+    const searchEmpty = document.getElementById("search-empty");
+    const cards = Array.from(root.querySelectorAll(".equation-card"));
+
+    if (moduleFilter) {
+      const modules = [...new Set(cards.map(card => card.dataset.module).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      modules.forEach(module => {
+        const option = document.createElement("option");
+        option.value = module;
+        option.textContent = module;
+        moduleFilter.appendChild(option);
+      });
+    }
+
+    const searchRecords = cards.map(card => ({
+      card,
+      text: (card.dataset.search || "").toLowerCase()
+    }));
+
+    function filterEquations() {
+      const terms = searchInput ? searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean) : [];
+      const selectedModule = moduleFilter ? moduleFilter.value : "";
+      let matches = 0;
+
+      searchRecords.forEach(({ card, text }) => {
+        const visible = (!selectedModule || card.dataset.module === selectedModule) &&
+          terms.every(term => text.includes(term));
+        card.hidden = !visible;
+        if (visible) matches++;
+      });
+
+      if (searchCount) {
+        searchCount.textContent = (terms.length || selectedModule)
+          ? `${matches} of ${cards.length} equations`
+          : `${cards.length} equations`;
+      }
+      if (searchEmpty) {
+        searchEmpty.hidden = matches !== 0;
+      }
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener("input", filterEquations);
+    }
+    if (moduleFilter) {
+      moduleFilter.addEventListener("change", filterEquations);
+    }
+
+    cards.forEach(card => {
+      const badge = card.querySelector(".module-badge");
+      if (badge) {
+        badge.addEventListener("click", () => {
+          if (moduleFilter) {
+            moduleFilter.value = card.dataset.module;
+            filterEquations();
+          }
+        });
+      }
+    });
+
+    const clearBtn = document.getElementById("clear-search");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        if (searchInput) searchInput.value = "";
+        if (moduleFilter) moduleFilter.value = "";
+        filterEquations();
+        if (searchInput) searchInput.focus();
+      });
+    }
+
+    filterEquations();
+
+    // Render MathJax equations
+    if (window.MathJax?.typesetPromise) {
+      window.MathJax.typesetPromise([root]).catch(err => console.error("MathJax error:", err));
+    }
+  })
+  .catch(err => {
+    console.error("Failed to load equation catalog:", err);
+    const root = document.getElementById("equation-catalog-root");
+    if (root) root.innerHTML = "<p>Equation catalog not available.</p>";
+  });
+</script>
+```
