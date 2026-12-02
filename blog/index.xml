@@ -12,16 +12,16 @@
 **Filtering** &lt;br&gt; Filter blog posts by major category using the categories panel. You can also filter by selecting a category listed on an individual post below. To clear the filter, select &quot;Categories&quot; in the navigation panel. &lt;br&gt;
 </description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Thu, 17 Sep 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 03 Dec 2026 00:00:00 GMT</lastBuildDate>
 <item>
-  <title>Release management process</title>
-  <dc:creator>Kelli Johnson</dc:creator>
-  <link>https://noaa-fims.github.io/blog/release-schedule.html</link>
+  <title>Growth Estimation Enters FIMS</title>
+  <dc:creator>Dr. Adrianne Wilson</dc:creator>
+  <link>https://noaa-fims.github.io/blog/growth_blog.html</link>
   <description><![CDATA[  ]]></description>
-  <category>releases</category>
-  <category>schedule</category>
-  <guid>https://noaa-fims.github.io/blog/release-schedule.html</guid>
-  <pubDate>Thu, 17 Sep 2026 00:00:00 GMT</pubDate>
+  <category>learn</category>
+  <category>growth</category>
+  <guid>https://noaa-fims.github.io/blog/growth_blog.html</guid>
+  <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
 </item>
 </channel>
 </rss>
