@@ -42,5 +42,6 @@ jobs:
           fail: true
           args: >-
             --accept 200,403,500,503,429
+            --remap "https://noaa-fims.github.io/(.*) _site/\$1"
             _site/
       

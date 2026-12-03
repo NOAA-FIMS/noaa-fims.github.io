@@ -1,6 +1,7 @@
 ---
 title: "Growth Estimation Enters FIMS"
 subtitle: "Welcome to the FIMS Growth Era: a first implementation of growth estimation and a roadmap for what comes next"
+description: "A look at how growth estimation has now been implementation into FIMS, how users can test growth and provide feedback, and a roadmap for what comes next."
 author: "Dr. Adrianne Wilson"
 date: "December 03, 2026"
 categories:
@@ -19,7 +20,7 @@ Growth estimation is a key component of a stock assessment model. It links biolo
 
 ![Simulated lengths-at-age (black points), the true von Bertalanffy curve used to generate the data (red line), and the fitted von Bertalanffy curve from FIMS (blue line).](images/growth_blog_vonb_curve.png){fig-alt="Scatterplot of simulated length-at-age observations shown as black points, with age on the x-axis and length on the y-axis. The fitted FIMS growth curve is shown in blue, the true growth curve in red, and the true asymptotic length as a black dotted horizontal line. Both growth curves increase with age before gradually leveling off."}
 
-## `Schnute` has entered the chat
+## `Schnute` has entered the chat 
 
 The first pathway available in FIMS for growth estimation uses the `VonBertalanffySchnute` parameterization. This option was selected because von Bertalanffy-style growth is already familiar to many stock assessment users, especially those who have worked with Stock Synthesis 3. By default, this pathway estimates three key growth parameters: `mean_length_young`, `mean_length_old`, and `growth_coefficient`. These correspond to `L1`, `L2`, and `k` in SS3’s two-reference-age von Bertalanffy parameterization. The fixed reference ages `A1` and `A2` are specified through `reference_age_for_length_young` and `reference_age_for_length_old`. Users have the option to fix parameters at supplied values or estimate them during model fitting. Currently, FIMS evaluates growth once per year, without accounting for changes in length within the year.
 
@@ -38,6 +39,7 @@ While adding growth estimation to FIMS is an exciting step, we recognize that as
 There are also plans to expand the types of data that FIMS can use to inform growth estimation, such as conditional-age-at-length (`caal`) data. These data describe the distribution of ages within length bins and would provide additional information on the relationship between age and length.
 
 These are a few of the areas we hope to expand as growth development continues. We also plan to continue testing and validating these new features against established stock assessment models to ensure they perform as expected. As we look forward to future development, we would love to hear from FIMS users! Your feedback will help us prioritize features that are most useful to assessors. What growth functions or other capabilities would you like to see? Don't forget to join the discussion in the comments below and help shape what's next for growth in FIMS!
+
 ## Meet the Blogger 👋🏾
 
 ![](images/MeetTheBlogger_Adrianne.jpg){fig-alt="Portrait of Dr. Adrianne Wilson holding a fish" width=200 fig-align="center"}

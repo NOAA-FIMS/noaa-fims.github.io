@@ -14,7 +14,7 @@ categories:
 
 On August 05, 2026, the FIMS Implementation Team met to work on planning for the FY2027. And, even though I did not schedule enough time to do everything that I had in mind, we made a ton of progress and were able to identify priority features for each quarter of 2027 as well as several stocks that will use FIMS in some capacity in 2027. This annual planning exercise will occur annually 😉 every August and will facilitate users knowing what is coming down the pipeline and help keep developers on track.
 
-In the future, if you have a feature that is a high priority feel free to open an issue, talk to your regional representative about your need, or fill out the [contact form](https://noaa-fims.github.io/about/contact/) on our webpage. [GitHub Discussions](https://github.com/orgs/NOAA-FIMS/discussions) are also a great place to talk about potential features and scope needs.
+In the future, if you have a feature that is a high priority feel free to open an issue, talk to your regional representative about your need, or fill out the [contact form](../about/contact.qmd) on our webpage. [GitHub Discussions](https://github.com/orgs/NOAA-FIMS/discussions) are also a great place to talk about potential features and scope needs.
 
 ## FIMS models for 2027
 
