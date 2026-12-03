@@ -531,19 +531,16 @@ h3.listing-title {
 }
 
 /* --- ACCESSIBILITY FIX: Custom Badge Contrasts --- */
-/* For your custom badges (deep-dive, fims-weekly, learn, other) */
+/* For your custom badges (deep-dive, learn, other) */
 
 /* Light Mode (Old-school explicit selectors) */
 #listing-listing .listing-category[onclick*="ZGVlcC1kaXZl"],
-#listing-listing .listing-category[onclick*="Zmltcy13ZWVrbHk="],
 #listing-listing .listing-category[onclick*="bGVhcm4="],
 #listing-listing .listing-category[onclick*="b3RoZXI="],
 .quarto-listing .listing-category[onclick*="ZGVlcC1kaXZl"],
-.quarto-listing .listing-category[onclick*="Zmltcy13ZWVrbHk="],
 .quarto-listing .listing-category[onclick*="bGVhcm4="],
 .quarto-listing .listing-category[onclick*="b3RoZXI="],
 .quarto-category:has(a[href*="category=deep-dive"]),
-.quarto-category:has(a[href*="category=fims-weekly"]),
 .quarto-category:has(a[href*="category=learn"]),
 .quarto-category:has(a[href*="category=other"]) {
   color: #09414a !important;             /* blue-10 for high contrast */
@@ -554,8 +551,6 @@ h3.listing-title {
 
 .quarto-category a[href*="category=deep-dive"],
 .quarto-category a[href*="category=deep-dive"]:hover,
-.quarto-category a[href*="category=fims-weekly"],
-.quarto-category a[href*="category=fims-weekly"]:hover,
 .quarto-category a[href*="category=learn"],
 .quarto-category a[href*="category=learn"]:hover,
 .quarto-category a[href*="category=other"],
@@ -574,7 +569,6 @@ h3.listing-title {
 .quarto-dark .quarto-listing .listing-category[onclick*="bGVhcm4="],
 .quarto-dark .quarto-listing .listing-category[onclick*="b3RoZXI="],
 .quarto-dark .quarto-category:has(a[href*="category=deep-dive"]),
-.quarto-dark .quarto-category:has(a[href*="category=fims-weekly"]),
 .quarto-dark .quarto-category:has(a[href*="category=learn"]),
 .quarto-dark .quarto-category:has(a[href*="category=other"]) {
   color: #f7fafb !important;             /* blue-100 for high contrast on dark */
@@ -585,8 +579,6 @@ h3.listing-title {
 
 .quarto-dark .quarto-category a[href*="category=deep-dive"],
 .quarto-dark .quarto-category a[href*="category=deep-dive"]:hover,
-.quarto-dark .quarto-category a[href*="category=fims-weekly"],
-.quarto-dark .quarto-category a[href*="category=fims-weekly"]:hover,
 .quarto-dark .quarto-category a[href*="category=learn"],
 .quarto-dark .quarto-category a[href*="category=learn"]:hover,
 .quarto-dark .quarto-category a[href*="category=other"],
@@ -642,13 +634,6 @@ h3.listing-title {
   display: inline-block;
 }
 
-/* fims-weekly */
-.quarto-listing-category .category[data-category="Zmltcy13ZWVrbHk="] {
-  display: flex !important;    /* Horizontally align icon and text */
-  align-items: center;      /* Vertically center both */
-  gap: 0.5em;  
-}
-
 .quarto-listing-category .category[data-category="Zmltcy13ZWVrbHk="]::before {
   font-family: "Font Awesome 5 Free";
   font-weight: 900;
@@ -662,14 +647,6 @@ h3.listing-title {
   font-weight: 900;
   content: "\f1ea";
   margin-right: 0.5em;
-  display: inline-block;
-}
-
-.quarto-category a[href*="category=fims-weekly"]::before {
-  font-family: "Font Awesome 5 Free";
-  font-weight: 900;
-  content: "\f1ea"; /* fa-newspaper */
-  margin-right: 0.4em;
   display: inline-block;
 }
 
