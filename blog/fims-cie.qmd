@@ -46,7 +46,7 @@ Since the conclusion of the CIE Review we have actively begun work on advancing 
 
 Thank you to everyone who has put in years of work getting FIMS to the point that it is now and to those who presented at the CIE Review allowing us to showcase all that we have accomplished. The review was a success because of your dedication to this project.
 
-We are also thankful to all of the beta testers that have given helpful feedback along the way. Remember, we are not building FIMS for the Implementation Team, we are building FIMS for you. So, all feedback is highly valued and we encourage you to add the FIMS calendar to your Google calendar so you can join our Code Club sessions. If you have data you would like to fit with a FIMS model, please feel free to post an [issue on GitHub](https://github.com/NOAA-FIMS/case-studies/issues), join a Code Club, or contact us through our [online form](https://noaa-fims.github.io/contact/).
+We are also thankful to all of the beta testers that have given helpful feedback along the way. Remember, we are not building FIMS for the Implementation Team, we are building FIMS for you. So, all feedback is highly valued and we encourage you to add the FIMS calendar to your Google calendar so you can join our Code Club sessions. If you have data you would like to fit with a FIMS model, please feel free to post an [issue on GitHub](https://github.com/NOAA-FIMS/case-studies/issues), join a Code Club, or contact us through our [online form](https://noaa-fims.github.io/about/contact/).
 
 ```{=html}
 <script src="https://giscus.app/client.js"
