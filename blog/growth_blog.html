@@ -8,6 +8,7 @@
 
 <meta name="author" content="Dr.&nbsp;Adrianne Wilson">
 <meta name="dcterms.date" content="2026-12-03">
+<meta name="description" content="A look at how growth estimation has now been implementation into FIMS, how users can test growth and provide feedback, and a roadmap for what comes next.">
 
 <title>Growth Estimation Enters FIMS – FIMS</title>
 <style>
@@ -94,7 +95,7 @@ ul.task-list li input[type="checkbox"] {
 
 <link rel="stylesheet" href="../assets/panelset-extras.css">
 <meta property="og:title" content="Growth Estimation Enters FIMS – FIMS">
-<meta property="og:description" content="Welcome to the FIMS Growth Era: a first implementation of growth estimation and a roadmap for what comes next">
+<meta property="og:description" content="A look at how growth estimation has now been implementation into FIMS, how users can test growth and provide feedback, and a roadmap for what comes next.">
 <meta property="og:image" content="https://noaa-fims.github.io/blog/images/growth_blog_vonb_curve.png">
 <meta property="og:site_name" content="FIMS">
 <meta property="og:image:alt" content="Scatterplot of simulated length-at-age observations shown as black points, with age on the x-axis and length on the y-axis. The fitted FIMS growth curve is shown in blue, the true growth curve in red, and the true asymptotic length as a black dotted horizontal line. Both growth curves increase with age before gradually leveling off.">
@@ -328,7 +329,12 @@ ul.task-list li input[type="checkbox"] {
     <div class="quarto-title column-body">
       <h1 class="title">Growth Estimation Enters FIMS</h1>
             <p class="subtitle lead">Welcome to the FIMS Growth Era: a first implementation of growth estimation and a roadmap for what comes next</p>
-                                <div class="quarto-categories">
+                  <div>
+        <div class="description">
+          A look at how growth estimation has now been implementation into FIMS, how users can test growth and provide feedback, and a roadmap for what comes next.
+        </div>
+      </div>
+                          <div class="quarto-categories">
                 <div class="quarto-category">learn</div>
                 <div class="quarto-category">growth</div>
               </div>
@@ -426,7 +432,10 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="where-does-growth-go-from-here">Where Does Growth Go From Here?</h2>
 <p>While adding growth estimation to FIMS is an exciting step, we recognize that assessors utilize a variety of growth functions in stock assessments. One of the next priorities is expanding the available growth parameterizations and approaches for calculating length-at-age variability. This includes adding the traditional von Bertalanffy parameterization and support for the delta method as an alternative calculation of variability in <code>laa</code>. Unlike the current linear-interpolation approach, the delta method uses the variation and covariance in growth parameters among individual fish to approximate length-at-age variability.</p>
 <p>There are also plans to expand the types of data that FIMS can use to inform growth estimation, such as conditional-age-at-length (<code>caal</code>) data. These data describe the distribution of ages within length bins and would provide additional information on the relationship between age and length.</p>
-<p>These are a few of the areas we hope to expand as growth development continues. We also plan to continue testing and validating these new features against established stock assessment models to ensure they perform as expected. As we look forward to future development, we would love to hear from FIMS users! Your feedback will help us prioritize features that are most useful to assessors. What growth functions or other capabilities would you like to see? Don’t forget to join the discussion in the comments below and help shape what’s next for growth in FIMS! ## Meet the Blogger 👋🏾</p>
+<p>These are a few of the areas we hope to expand as growth development continues. We also plan to continue testing and validating these new features against established stock assessment models to ensure they perform as expected. As we look forward to future development, we would love to hear from FIMS users! Your feedback will help us prioritize features that are most useful to assessors. What growth functions or other capabilities would you like to see? Don’t forget to join the discussion in the comments below and help shape what’s next for growth in FIMS!</p>
+</section>
+<section id="meet-the-blogger" class="level2">
+<h2 class="anchored" data-anchor-id="meet-the-blogger">Meet the Blogger 👋🏾</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/MeetTheBlogger_Adrianne.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Portrait of Dr. Adrianne Wilson holding a fish" width="200"></p>
