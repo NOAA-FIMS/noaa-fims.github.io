@@ -51,7 +51,7 @@ header-includes: >
 
 [<i class="bi bi-calendar-week"></i> View and add the FIMS calendar](/about/calendar.html){.fims-btn-small .fims-task-btn}
 
-[<i class="bi bi-envelope"></i> Subscribe to our weekly newsletter](https://github.com/orgs/NOAA-FIMS/discussions/1461#discussioncomment-17065818){.fims-btn-small .fims-task-btn target="_blank"}
+[<i class="bi bi-envelope"></i> Subscribe to our newsletter](https://github.com/orgs/NOAA-FIMS/discussions/1461#discussioncomment-17065818){.fims-btn-small .fims-task-btn target="_blank"}
 :::
 :::
 

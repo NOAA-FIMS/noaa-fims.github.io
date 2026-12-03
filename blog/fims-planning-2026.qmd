@@ -3,7 +3,6 @@
 title: "Planning for 2027"
 # Using subtitle for brief description instead of the "description" listing item
 # because if you don't have a description then it just shows your starting text
-# and I don't want that for the fims-weekly ones.
 subtitle: "Annual planning for FIMS development for FY2027"
 author: "Kelli Johnson"
 date: "August 20, 2026"

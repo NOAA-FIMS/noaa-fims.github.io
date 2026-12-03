@@ -11,8 +11,6 @@ project:
     - images/
     - assets/
     - about/FIMS_TOR_08.26.2021.pdf
-    - fims-weekly/*.html
-    - fims-weekly/redirect.js
     - get-started/fims_equation_catalog_raw.html
     - get-started/fims_equation_catalog.csv
 
