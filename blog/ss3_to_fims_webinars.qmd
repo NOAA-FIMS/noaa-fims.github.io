@@ -10,7 +10,7 @@ categories:
   - ss3
 ---
 
-What an incredible turnout! Over the first week of December, roughly 120 stock assessment scientists, collaborators, SSC members, and others gathered across two webinar sessions to talk about a major transition point for our community: the sunsetting of [Stock Synthesis 3 (SS3)]() and the upcoming version 1.0 release of the [Fisheries Integrated Modeling System (FIMS)]().
+What an incredible turnout! Over the first week of December, roughly 120 stock assessment scientists, collaborators, SSC members, and others gathered across two webinar sessions to talk about a major transition point for our community: the sunsetting of [Stock Synthesis 3 (SS3)](https://github.com/nmfs-ost/ss3-source-code) and the upcoming version 1.0 release of the [Fisheries Integrated Modeling System (FIMS)](https://github.com/noaa-fims/fims).
 
 Stock assessment modeling in NOAA Fisheries and across the globe has been shaped for decades by SS3 and the vision of Rick Methot. With Rick stepping into retirement on December 31, 2026, these sessions were equal parts celebration, practical roadmap, and open dialogue. 
 
@@ -23,7 +23,7 @@ Whether you were able to attend one of the sessions live or are catching up now,
 
 Both presentations from the webinars are embedded below so you can flip through the slides directly or download them for reference.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note}
 ### Can't see the embedded slides?
 If your browser or device doesn't render inline PDFs, you can view or download each file directly:
 
@@ -31,7 +31,7 @@ If your browser or device doesn't render inline PDFs, you can view or download e
 - [Download FIMS v1.0 Overview Presentation (PDF)](../assets/presentations/FIMS_v1_presentation.pdf){target="_blank"}
 :::
 
-### SS3 Sunsetting Presentation
+### 🌅 SS3 Sunsetting Presentation
 
 Rick Methot walked through the history and transition timeline for SS3 as we look toward next-generation tools.
 
@@ -47,7 +47,7 @@ Rick Methot walked through the history and transition timeline for SS3 as we loo
 </div>
 ```
 
-### FIMS v1.0 Overview Presentation
+### 🚀 FIMS v1.0 Overview Presentation
 
 Kelli Johnson then showcased what is landing in FIMS v1.0 how the modular framework works under the hood, and where the project is headed in 2027 and beyond.
 
@@ -63,7 +63,7 @@ Kelli Johnson then showcased what is landing in FIMS v1.0 how the modular framew
 </div>
 ```
 
-## Community Q&A Highlights
+## 💬 Community Q&A Highlights
 
 We had active discussions during both webinars. Here are some key take-aways from those discussions:
 
@@ -102,7 +102,7 @@ We had active discussions during both webinars. Here are some key take-aways fro
 -   **Visualization tools:**  
     Keep an eye out for [{stockplotr}](https://nmfs-ost.github.io/stockplotr/), a companion package designed to streamline plotting and diagnostics for assessment model outputs.
 
-    ### Training, Academics, and AI Protocols
+### 🎓 Training, Academics, and AI Protocols
 
 -   **What training will be available for assessment scientists and graduate students?**
     -   **2027 Focus:** Comprehensive training initiatives will roll out across U.S. science centers first, featuring both in-person workshops and virtual options. Following this, trainings will expand to academic and international partners.
@@ -111,20 +111,20 @@ We had active discussions during both webinars. Here are some key take-aways fro
 -   **Is AI used in FIMS development?**  
     Yes, team members leverage AI tools such as GitHub Copilot, Google Gemini, and others for routine coding tasks. All contributions strictly adhere to NOAA AI policies, which mandate human-in-the-loop oversight and rigorous peer code review on every pull request.
 
-## Essential Links & Ways to Connect
+## 🔗 Essential Links & Ways to Connect
 
 FIMS thrives on community feedback. As we count down to the v1.0 milestone, here is where you can explore code, check progress, and join the conversation:
 
 | Resource | What It's For |
 | --- | --- |
-| [FIMS Website](https://noaa-fims.github.io) | Project news, team updates, and architecture overviews |
-| [FIMS R Pkgdown](https://noaa-fims.github.io/FIMS) | Function reference, installation guides, and vignettes |
-| [FIMS Calendar](https://noaa-fims.github.io/about/calendar) | Keep up to date with FIMS events such as office hours, code club, and much more! |
-| [FIMS GitHub Project Board](https://github.com/orgs/NOAA-FIMS/projects/33) | Live tracking of milestones, deliverables, and development tasks |
-| [FIMS Case Studies](https://noaa-fims.github.io/case-studies) | Real-world bridge models comparing FIMS to legacy models |
-| [{stockplotr} Package](https://nmfs-ost.github.io/stockplotr) | Modern plotting and diagnostics for stock assessment outputs |
-| [FIMS Newsletter](https://noaa-fims.github.io/#subscribe-to-the-newsletter-blog) | Subscribe our monthly newsletter as well as alerts when new blog posts come out! |
-| [FIMS GitHub Discussions](https://github.com/orgs/NOAA-FIMS/discussions) | Ask questions, request features, or report edge cases |
+| 🌐 [FIMS Website](https://noaa-fims.github.io) | Project news, team updates, and architecture overviews |
+| 📦 [FIMS R Pkgdown](https://noaa-fims.github.io/FIMS) | Function reference, installation guides, and vignettes |
+| 📅 [FIMS Calendar](https://noaa-fims.github.io/about/calendar) | Keep up to date with FIMS events such as office hours, code club, and much more! |
+| 📋 [FIMS GitHub Project Board](https://github.com/orgs/NOAA-FIMS/projects/33) | Live tracking of milestones, deliverables, and development tasks |
+| 🧪 [FIMS Case Studies](https://noaa-fims.github.io/case-studies) | Real-world bridge models comparing FIMS to legacy models |
+| 📈 [{stockplotr} Package](https://nmfs-ost.github.io/stockplotr) | Modern plotting and diagnostics for stock assessment outputs |
+| 📬 [FIMS Newsletter](https://noaa-fims.github.io/#subscribe-to-the-newsletter-blog) | Subscribe our monthly newsletter as well as alerts when new blog posts come out! |
+| 💡 [FIMS GitHub Discussions](https://github.com/orgs/NOAA-FIMS/discussions) | Ask questions, request features, or report edge cases |
 
 
 Have a question or want to get involved in testing early models? Drop a note on [GitHub Discussions](https://github.com/NOAA-FIMS/FIMS/discussions), reach out via our [contact form](https://noaa-fims.github.io/about/contact.html) or email a member of the [FIMS Team](https://noaa-fims.github.io/about/contact.html).
