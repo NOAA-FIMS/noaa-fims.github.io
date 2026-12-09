@@ -3,7 +3,7 @@ title: "Connecting on the Future: SS3 Sunsetting, FIMS v1.0, and What's Next"
 subtitle: "Recapping our December webinars looking ahead to FIMS v1.0, and honoring Rick Methot's legacy"
 description: "A recap of our December 2026 webinars covering the SS3 sunsetting plan, the upcoming FIMS v1.0 release, community Q&A, and ways to get involved."
 author: "Elizabeth Perl"
-date: "December 08, 2026"
+date: "December 09, 2026"
 categories:
   - other
   - community
