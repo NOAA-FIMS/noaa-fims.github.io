@@ -1,0 +1,22 @@
+[
+  {
+    "listing": "/get-started/packages.html",
+    "items": []
+  },
+  {
+    "listing": "/blog/index.html",
+    "items": [
+      "/blog/growth_blog.html",
+      "/blog/release-schedule.html",
+      "/blog/contributing_sel_blog.html",
+      "/blog/fims-planning-2026.html",
+      "/blog/fims-cie.html",
+      "/blog/renv_blog.html",
+      "/blog/fims-code-club.html"
+    ]
+  },
+  {
+    "listing": "/get-started/resources.html",
+    "items": []
+  }
+]

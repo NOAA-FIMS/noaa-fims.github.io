@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss  xmlns:atom="http://www.w3.org/2005/Atom" 
+      xmlns:media="http://search.yahoo.com/mrss/" 
+      xmlns:content="http://purl.org/rss/1.0/modules/content/" 
+      xmlns:dc="http://purl.org/dc/elements/1.1/" 
+      version="2.0">
+<channel>
+<title>FIMS</title>
+<link>https://noaa-fims.github.io/preview/dependabot-github_actions-actions-checkout-7/blog/</link>
+<atom:link href="https://noaa-fims.github.io/preview/dependabot-github_actions-actions-checkout-7/blog/index.xml" rel="self" type="application/rss+xml"/>
+<description>**Category Definitions** &lt;br&gt; &lt;i class=&quot;fa-solid fa-magnifying-glass&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; &lt;span class=&quot;visually-hidden&quot;&gt;Category icon: &lt;/span&gt;&lt;strong&gt;deep-dive&lt;/strong&gt;: learning about complex stock assessment concepts, academic exercises, and statistical best practices &lt;br&gt; &lt;i class=&quot;fa-solid fa-graduation-cap&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; &lt;span class=&quot;visually-hidden&quot;&gt;Category icon: &lt;/span&gt;&lt;strong&gt;learn&lt;/strong&gt;: learning about packages within FIMS, geared toward beginner and intermediate users &lt;br&gt; &lt;i class=&quot;fa-solid fa-circle&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt; &lt;span class=&quot;visually-hidden&quot;&gt;Category icon: &lt;/span&gt;&lt;strong&gt;other&lt;/strong&gt;: posts that do not fit the other categories &lt;br&gt; &lt;br&gt;
+**Filtering** &lt;br&gt; Filter blog posts by major category using the categories panel. You can also filter by selecting a category listed on an individual post below. To clear the filter, select &quot;Categories&quot; in the navigation panel. &lt;br&gt;
+</description>
+<generator>quarto-1.11.9</generator>
+<lastBuildDate>Thu, 03 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Growth Estimation Enters FIMS</title>
+  <dc:creator>Dr. Adrianne Wilson</dc:creator>
+  <link>https://noaa-fims.github.io/preview/dependabot-github_actions-actions-checkout-7/blog/growth_blog.html</link>
+  <description><![CDATA[ A look at how growth estimation has now been implementation into FIMS, how users can test growth and provide feedback, and a roadmap for what comes next. ]]></description>
+  <category>learn</category>
+  <category>growth</category>
+  <guid>https://noaa-fims.github.io/preview/dependabot-github_actions-actions-checkout-7/blog/growth_blog.html</guid>
+  <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+</channel>
+</rss>
