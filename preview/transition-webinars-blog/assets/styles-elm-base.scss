@@ -268,9 +268,8 @@ img.thumbnail-image.card-img {
   line-height: 1.2rem;
 }
 
-.quarto-listing h3.listing-title,
-h3.listing-title {
-  margin-top: 0.5 !important; /* Set your desired margin-top value */
+.page-blog .quarto-listing h3.listing-title {
+  margin-top: 0 !important; /* Set your desired margin-top value */
 }
 
 /* On blog pages, hide any category that isn't explicitly styled with an icon.
@@ -731,8 +730,14 @@ div.quarto-post {
 }
 
 div.quarto-post .metadata {
-    flex-basis: 10%;       /* Try 10% or even 0 if you want it to size to fit */
-    min-width: 3em;        /* Optional: ensure it doesn't get too tiny */
+    flex-basis: auto;
+    min-width: fit-content;
+    text-align: right;
+}
+
+div.quarto-post .metadata .listing-author {
+    white-space: normal;
+    overflow-wrap: break-word;
 }
 
 /* Brevo css overrides */
