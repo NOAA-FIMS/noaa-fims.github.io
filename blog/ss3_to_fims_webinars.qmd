@@ -8,6 +8,8 @@ categories:
   - other
   - community
   - ss3
+toc: true
+toc-depth: 3
 ---
 
 What an incredible turnout! Over the first week of December, roughly 120 stock assessment scientists, collaborators, SSC members, and others gathered across two webinar sessions to talk about a major transition point for our community: the sunsetting of [Stock Synthesis 3 (SS3)](https://github.com/nmfs-ost/ss3-source-code) and the upcoming version 1.0 release of the [Fisheries Integrated Modeling System (FIMS)](https://github.com/noaa-fims/fims).

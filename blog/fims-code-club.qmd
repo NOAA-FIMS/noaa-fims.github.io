@@ -8,6 +8,8 @@ categories:
   - code-club
   - community
   - open-science
+toc: true
+toc-depth: 3
 ---
 
 ## What is Code Club?

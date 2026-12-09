@@ -20,6 +20,8 @@ categories:
   # - R
   # - TMB
   # - testing
+toc: true
+toc-depth: 3
 ---
 
 ## Text
