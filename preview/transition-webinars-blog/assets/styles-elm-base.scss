@@ -730,13 +730,16 @@ div.quarto-post {
 }
 
 div.quarto-post .metadata {
-    flex: 0 0 11rem;
+    flex: 0 0 8rem;
     text-align: right;
+    line-height: 1.25;
 }
 
+div.quarto-post .metadata .listing-date,
 div.quarto-post .metadata .listing-author {
     white-space: normal;
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
+    word-break: normal;
 }
 
 /* Brevo css overrides */
