@@ -247,9 +247,9 @@ Contributors are listed below with profile links.
   </a>
 </td>
 <td style="padding:12px; text-align: center; vertical-align: top;">
-  <a href="https://github.com/abhinav-1305">
-    <img src="https://avatars.githubusercontent.com/u/113254225?v=4" alt="abhinav-1305 avatar" width="80" height="80" style="border-radius: 8px;" />
-    <br/><sub>abhinav-1305</sub>
+  <a href="https://github.com/stacktrace-lgtm">
+    <img src="https://avatars.githubusercontent.com/u/113254225?v=4" alt="stacktrace-lgtm avatar" width="80" height="80" style="border-radius: 8px;" />
+    <br/><sub>stacktrace-lgtm</sub>
   </a>
 </td>
 <td style="padding:12px; text-align: center; vertical-align: top;">
