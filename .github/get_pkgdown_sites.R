@@ -40,7 +40,7 @@ results_filt <- results |>
       filter(has_pkgdown, !is.na(github_pages_url)) |>
       filter(repo != "r4MAS") # until told otherwise, I don't see this being used for FIMS directly so I'm excluding it
 
-lines <- readLines("resources/fims-packages.yaml")
+lines <- readLines("get-started/fims-packages.yaml")
 
 # Find all existing URL lines and extract URLs to compare
 existing_urls <- grep("path:", trimws(lines), value = TRUE)
@@ -94,7 +94,7 @@ insert_line <- if (length(type_line) > 0) type_line[1] - 1 else length(lines)
 
 if (length(new_blocks) > 0) {
   lines <- append(lines, new_blocks, after = insert_line)
-  writeLines(lines, "resources/fims-packages.yaml")
+  writeLines(lines, "get-started/fims-packages.yaml")
 }
 
 # Save unique contributors
