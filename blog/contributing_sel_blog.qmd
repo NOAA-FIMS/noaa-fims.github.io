@@ -16,6 +16,8 @@ format:
     echo: true
     code-fold: false
 from: markdown+emoji
+toc: true
+toc-depth: 3
 ---
 
 ## Contributing to FIMS

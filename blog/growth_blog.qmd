@@ -7,6 +7,8 @@ date: "December 03, 2026"
 categories:
   - learn
   - growth
+toc: true
+toc-depth: 3
 ---
 
 ## An Early Gift for FIMS Users
