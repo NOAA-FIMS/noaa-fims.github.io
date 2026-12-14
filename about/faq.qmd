@@ -39,7 +39,7 @@ The feature set of some of the currently available assessment platforms have gro
 
 ### When will FIMS be ready to transition to?
 
-FIMS will have many of the features stock assessment analysts expect in a beta format sometime in 2025. We expect a fully tested and documented stable release to be available in 2027. This includes implementation of fitting to length-composition data, random effects, Bayesian estimation, and SPR-based reference points in 2027.
+We expect a fully tested and documented stable release to be available September 30, 2027. This includes implementation of fitting to length-composition data, fitting to sex-specific data, random effects, SPR-based reference points, and several other features. See our [Planning Project board](https://github.com/orgs/NOAA-FIMS/projects/33) for more specific information on the timeline of individual features.
 
 ### I need a new model. Should I wait for FIMS or use WHAM?
 
