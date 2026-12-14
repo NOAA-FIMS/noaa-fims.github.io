@@ -92,7 +92,7 @@ We had active discussions during both webinars. Here are some key take-aways fro
 -   **What is Rick's vision for future model features?**  
     -   Interactions between area-specific growth and movement across multiple areas.
     -   The use of platoons to represent size-selective mortality effects on population size-at-age data.
-    -   Use of ensemble models to represent structural uncertainty
+    -   Use of ensemble models to represent structural uncertainty.
 
 ### Performance, Tools, and Integrations
 
