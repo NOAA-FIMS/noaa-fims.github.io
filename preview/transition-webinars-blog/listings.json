@@ -1,6 +1,6 @@
 [
   {
-    "listing": "/get-started/packages.html",
+    "listing": "/get-started/resources.html",
     "items": []
   },
   {
@@ -17,7 +17,7 @@
     ]
   },
   {
-    "listing": "/get-started/resources.html",
+    "listing": "/get-started/packages.html",
     "items": []
   }
 ]
