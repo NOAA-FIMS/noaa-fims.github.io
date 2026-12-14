@@ -7,6 +7,8 @@ categories:
   - other
   - community
   - testing
+toc: true
+toc-depth: 3
 ---
 
 On April 21--23, 2026 the Fisheries Integrated Modeling System (FIMS) underwent a review by the Center for Independent Experts. Reviewers included Dr. Steven Holmes (Earth Sciences New Zealand), Dr. Daniel Howell (Institute of Marine Research), and Dr. Kotaro Ono (Institute of Marine Research), and, Dr. Aaron Berger (Northwest Fisheries Science Center) served as the Chair. In summary, it was concluded that FIMS is on track for success and it was recommended that FIMS be applied to a limited number of well-chosen, simple stock assessments in the immediate future.

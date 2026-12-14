@@ -4,8 +4,11 @@ subtitle: "Releases of FIMS will follow an orderly process using a quarterly rel
 author: "Kelli Johnson"
 date: "September 17, 2026"
 categories:
+  - other
   - releases
   - schedule
+toc: true
+toc-depth: 3
 ---
 
 To prevent costly delays and keep operations running efficiently FIMS needs a formal release plan. With that, we need a more systematic way to review Pull Requests. Right now, we try to always review the older Pull Requests first but sometimes that does not make logical sense. The policy below will help set clearer expectations for developers, prevent new bottlenecks, stabilize release cycles, and help onboard collaborators to FIMS.
