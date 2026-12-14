@@ -21,71 +21,119 @@
     "text": "Quick Start\n\n\n\n\n\n\nGetting started\nLearn how to run a model in FIMS.\n\nLearn more \n\n\n\n\n\n\n\n\nConnect with the FIMS community!\nGet connected to the FIMS community and resources.\n\nConnect"
   },
   {
-    "objectID": "get-started/transitioning.html",
-    "href": "get-started/transitioning.html",
-    "title": "Transitioning to FIMS",
+    "objectID": "get-started/resources.html",
+    "href": "get-started/resources.html",
+    "title": "Resources",
     "section": "",
-    "text": "Placeholder content for transitioning to FIMS page. This page will include information about how to transition your model to FIMS, including resources, vignettes, the case studies repository, and support available to help with the transition."
-  },
-  {
-    "objectID": "get-started/packages.html",
-    "href": "get-started/packages.html",
-    "title": "FIMS R Packages",
-    "section": "",
-    "text": "FIMS\n\n\n\nvignettes\n\ndoxygen\n\nTMB\n\nC++\n\n\n\nThe primary package of FIMS\n\n\n\n\n\n\n\n\n\n\n\n\nFIMSRTMB\n\n\n\nTMB\n\nRTMB\n\n\n\nThe repository for development of the RTMB branch of FIMS\n\n\n\n\n\n\n\n\n\n\n\n\nstockplotr\n\n\n\ntables\n\nfigures\n\nreports\n\n\n\nTables and figures for the results of stock assessment models\n\n\n\n\n\n\n\n\n\n\n\n\nasar\n\n\n\nreports\n\nQuarto\n\n\n\nQuarto template files for a U.S. stock assessment report\n\n\n\n\n\n\n\n\n\n\n\n\nSparseNUTS\n\n\n\nMCMC\n\nTMB\n\nRTMB\n\nStan\n\n\n\nSparse no-U-turn sampling for TMB and RTMB models\n\n\n\n\n\n\n\n\n\n\n\n\nfims-pkgdown-template\n\n\n\npkgdown\n\ntemplate\n\n\n\nTemplate providing pkgdown theme files for FIMS R packages\n\n\n\n\n\n\n\n\n\n\n\n\necosystemom\n\n\n\nsimulation\n\necosystem\n\n\n\nEcosystem operating model. Generates data sets from ecosystem model scenarios for stock assessment models.\n\n\n\n\n\n\n\n\n\n\n\n\nfishprior\n\n\n\nBayesian\n\npriors\n\n\n\nAn R package to generate priors for models that assess the status of marine resources\n\n\n\n\n\nNo matching items",
+    "text": "Order By\n      Default\n      \n        Title\n      \n    \n  \n    \n      \n      \n    \n\n\n\n\n\nr4MAS\n\n\n\nSS3\n\n\n\n\nPackage to translate stock synthesis input files into MAS inputs\n\n\n\n\n\n\n\n\n\n\ncplusplus.com\n\n\n\nC++\n\ntraining\n\n\n\n\nA fast-paced, self-teaching tutorial covering the modern concepts of C++.\n\n\n\n\n\n\n\n\n\n\ngeeksforgeeks.org\n\n\n\nC++\n\ntraining\n\n\n\n\nFree online tutorials for many computer programming languages, including C++.\n\n\n\n\n\n\n\n\n\n\nlearncpp.com\n\n\n\nC++\n\ntraining\n\n\n\n\nSkill up with free C++ tutorials.\n\n\n\n\n\n\n\n\n\n\npositioniseverything.net\n\n\n\nC++\n\ntraining\n\n\n\n\nThe latest coding and computing news & tips for C++.\n\n\n\n\n\n\n\n\n\n\ndocs.microsoft.com\n\n\n\nC++\n\ndocumentation\n\n\n\n\nDocumentation for the C++ Standard Library, which contains functions that perform services such as input and output and provide efficient implementations of frequently used operations.\n\n\n\n\n\n\n\n\n\n\nrcpp.org\n\n\n\nRcpp\n\ntraining\n\n\n\n\nNumerous examples, as well as extensive documentation, to facilitate the use of Rcpp.\n\n\n\n\n\n\n\n\n\n\ngithub.com/RcppCore\n\n\n\nRcpp\n\ngithub\n\ndocumentation\n\n\n\n\nSource code for Rcpp.\n\n\n\n\n\n\n\n\n\n\nmjdenny.com\n\n\n\nRcpp\n\ntraining\n\n\n\n\nA tutorial that was originally presented as part of a 3-day intensive Data Science Workshop at UMass Amherst in June 2015 on using Rcpp.\n\n\n\n\n\n\n\n\n\n\nRcpp in Advanced R\n\n\n\nRcpp\n\n\n\n\nHigh performance functions with Rcpp within the Advanced R online resource by Hadley Wickham\n\n\n\n\n\n\n\n\n\n\nRcpp: Seamless R and C++ Integration\n\n\n\nRcpp\n\n\n\n\n“Eddelbuettel, D., & Francois, R. (2011). Rcpp: Seamless R and C++ Integration. Journal of Statistical Software, 40(8), 1–18. 10.18637/jss.v040.i08”\n\n\n\n\n\n\n\n\n\n\nRcpp for everyone\n\n\n\nRcpp\n\n\n\n\nRcpp for everyone by Masaki E. Tsuda focuses on providing necessary information to users who are not familiar with C++\n\n\n\n\n\n\n\n\n\n\nExposing C++ functions and classes with Rcpp modules\n\n\n\nRcpp\n\n\n\n\n‘Exposing C++ functions and classes with Rcpp modules’ by Dirk Eddelbuettel and Romain François focuses on Rcpp modules that allow programmers to expose C++ functions and classes to R with relative ease\n\n\n\n\n\n\n\n\n\n\nRcpp quick reference\n\n\n\nRcpp\n\n\n\n\nA short pdf produced by the authors of the Rcpp package that is analogous to a tidyverse cheat sheet\n\n\n\n\n\n\n\n\nNo matching items",
     "crumbs": [
       "get started",
-      "FIMS-Associated Packages"
+      "Resources"
     ]
   },
   {
-    "objectID": "get-started/intermediate-user.html",
-    "href": "get-started/intermediate-user.html",
+    "objectID": "get-started/new-user.html",
+    "href": "get-started/new-user.html",
     "title": "FIMS",
     "section": "",
-    "text": "New User  Intermediate User  Contributor  Decision Maker\n\n\n\n\nTime to move into projections and customizations.\n\n\n\n\n\n\n\n\n\n\n\nLearn how to run simple projections in FIMS.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn how to run FIMS in virtual environments.\n\nStart \n\n\n\n\n\n\n\n\n\nCompare FIMS features with other modeling frameworks.\n\nStart \n\n\n\n\n\n\n\n\n\nStay updated on our blog posts and updates.\n\nStart"
+    "text": "New User  Intermediate User  Contributor  Decision Maker\n\n\n\n\nLet’s get you set up to run your first model in FIMS.\n\n\n\n\n\n\n\n\n\n\n\nUse the links below to learn more about FIMS.\n\n FAQs\n Check out our blog\n\n\n\n\n\n\n\n\n\nIntroduce yourself and get involved in the FIMS community.\n\n Introduce yourself to the team\n Get involved in other discussions\n View and add the FIMS calendar\n Subscribe to our newsletter\n\n\n\n\n\n\n\n\n\nWalk through the model and data initial setup and familiarize yourself with the interface.\n\n Introduction to FIMS\n FIMS Input Data\n\n\n\n\n\n\n\n\n\nRun diagnostic checks to ensure your model is properly configured.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn about the different functions available in FIMS and how to use them.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn about transitioning to FIMS from other frameworks and how to adapt your workflow.\n\nStart \n\n\n\n\n\n\n\n\n\n\n\n\n\nOther R packages for FIMS."
   },
   {
-    "objectID": "get-started/intermediate-user.html#you-have-leveled-up",
-    "href": "get-started/intermediate-user.html#you-have-leveled-up",
+    "objectID": "get-started/new-user.html#welcome",
+    "href": "get-started/new-user.html#welcome",
     "title": "FIMS",
     "section": "",
-    "text": "Time to move into projections and customizations."
+    "text": "Let’s get you set up to run your first model in FIMS."
   },
   {
-    "objectID": "get-started/equations.html",
-    "href": "get-started/equations.html",
-    "title": "FIMS Equation Catalog",
+    "objectID": "get-started/index.html",
+    "href": "get-started/index.html",
+    "title": "Get Started",
     "section": "",
-    "text": "Loading equation catalog...",
+    "text": "Unsure where to start? Choose your path!\n\nSelect the user pathway that best describes your goals. Click on the button for each pathway to see all of the resources available.\n\n\n\n\n\n\n\nI am a new user\nGet connected to FIMS resources and learn how to run a model in FIMS.\n\n Welcome to FIMS!\n Running a basic FIMS model\n FIMS Input Data\n\n\nStart New User Path \n\n\n\n\n\n\n\n\nI am an intermediate user\nGo beyond the default configurations, run diagnostics, etc.\n\n Diagnostics\n Changing model configurations\n Comparing FIMS to other models\n\n\nStart Intermediate User Path \n\n\n\n\n\n\n\n\nI want to contribute\nLearn how to contribute contribute code, documentation, testing, etc. to FIMS!\n\n Contributor guidelines\n Good first issues\n FIMS project board\n\n\nStart Contributor Path \n\n\n\n\n\n\n\n\nI am a decision maker or manager\nLearn how to interpret FIMS outputs and use them to inform decision making.\n\n FAQ\n Project milestones\n Projects & publications\n\n\nStart Decision Maker Path",
     "crumbs": [
       "get started",
-      "Equations"
+      "Get Started"
     ]
   },
   {
-    "objectID": "get-started/decision-maker.html",
-    "href": "get-started/decision-maker.html",
-    "title": "FIMS",
+    "objectID": "get-started/documentation.html",
+    "href": "get-started/documentation.html",
+    "title": "Documentation",
     "section": "",
-    "text": "New User  Intermediate User  Contributor  Decision Maker\n\n\n\n\nLet’s get you ready to make informed decisions using outputs from a FIMS model.\n\n\n\n\n\n\n\n\n\n\n\nJoin the community and tell us about your research if you haven’t done so already.\n\nStart \n\n\n\n\n\n\n\n\n\nExplore advanced features in FIMS through these vignettes.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn from real-world applications of FIMS using our case studies.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn about the different functions available in FIMS and how to use them.\n\nStart \n\n\n\n\n\n\n\n\n\nExplore the C++ documentation for advanced FIMS development.\n\nStart \n\n\n\n\n\n\n\n\n\n\n\n\n\n\nExplore the RTMB extension for FIMS\n\n\n\n\n\n\n\n\n\nUpcoming events like Code Clubs, tutorials, etc."
+    "text": "{pkgdown} site for the {FIMS} R package.\n\nGo to site \n\n\n\n\n\n\n\n\n\nC++ functions documentation through Doxygen.\n\nGo to site",
+    "crumbs": [
+      "get started",
+      "Documentation"
+    ]
   },
   {
-    "objectID": "get-started/decision-maker.html#welcome",
-    "href": "get-started/decision-maker.html#welcome",
-    "title": "FIMS",
+    "objectID": "get-started/documentation.html#links-to-documentation",
+    "href": "get-started/documentation.html#links-to-documentation",
+    "title": "Documentation",
     "section": "",
-    "text": "Let’s get you ready to make informed decisions using outputs from a FIMS model."
+    "text": "{pkgdown} site for the {FIMS} R package.\n\nGo to site \n\n\n\n\n\n\n\n\n\nC++ functions documentation through Doxygen.\n\nGo to site",
+    "crumbs": [
+      "get started",
+      "Documentation"
+    ]
   },
   {
-    "objectID": "community/projects.html",
-    "href": "community/projects.html",
-    "title": "Projects & Publications",
+    "objectID": "get-started/documentation.html#see-ways-to-improve-our-documentation-let-us-know",
+    "href": "get-started/documentation.html#see-ways-to-improve-our-documentation-let-us-know",
+    "title": "Documentation",
+    "section": "See ways to improve our documentation? Let us know!",
+    "text": "See ways to improve our documentation? Let us know!\nOur documentation is always evolving and improving. We welcome and encourage users to open issues if they see ways we can improve our documentation or to submit a Pull Request after making changes themselves.\n\nOpen an Issue for FIMS Documentation\nOpen an Issue for the Website\nSee Contributing Guidelines to Make a PR Yourself!",
+    "crumbs": [
+      "get started",
+      "Documentation"
+    ]
+  },
+  {
+    "objectID": "get-started/contributor.html",
+    "href": "get-started/contributor.html",
+    "title": "FIMS",
     "section": "",
-    "text": "Placeholder content for projects and publications page. This page will include information about FIMS-related projects and publications, including links to relevant papers, reports, and other resources.\n\nCurrent projects\n\n{stockplotr}\nCenter for Independent Experts (CIE) Review\nOnce a month training opportunities via Google Meet\nManuscript on random effects\nManuscript on Dirichlet-multinomial distribution for composition data\nInternal versus external estimation of growth\n\n\n\nRelated projects\n\nThe Fisheries Integrated Toolbox\nStock Assessment Dictionary Project\nPartially Automated Stock Assessment Reporting {asar}",
+    "text": "New User  Intermediate User  Contributor  Decision Maker\n\n\n\n\nLet’s get you ready to contribute to FIMS.\n\n\n\n\n\n\n\n\n\n\n\nFirst, let’s make sure you are plugged in to the FIMS community!\n\n Keep up on the Community Page\n Get involved in GitHub discussions\n Subscribe to our newsletter\n View and add the FIMS calendar, especially Code Clubs!\n\n\n\n\n\n\n\n\n\nFamiliarize yourself with our contributor’s guides for our various projects.\n\n Contributing to FIMS Source Code\n Contributing Case Studies\n Contributing a Blog Post or to the Website\n\n\n\n\n\n\n\n\n\nExplore advanced features in FIMS through these vignettes.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn from real-world applications of FIMS using our case studies.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn about the different functions available in FIMS and how to use them.\n\nStart \n\n\n\n\n\n\n\n\n\nExplore the C++ documentation for advanced FIMS development.\n\nStart \n\n\n\n\n\n\n\n\n\n\n\n\n\n\nExplore the RTMB extension for FIMS\n\n\n\n\n\n\n\n\n\nUpcoming events like Code Clubs, tutorials, etc."
+  },
+  {
+    "objectID": "get-started/contributor.html#welcome",
+    "href": "get-started/contributor.html#welcome",
+    "title": "FIMS",
+    "section": "",
+    "text": "Let’s get you ready to contribute to FIMS."
+  },
+  {
+    "objectID": "community/index.html",
+    "href": "community/index.html",
+    "title": "Community & Collaboration",
+    "section": "",
+    "text": "FIMS Open Science Ecosystem\n\n\nJoin a global network of scientists, developers, and researchers building the future of fisheries integrated modeling. Open source, collaborative, and peer-reviewed.\n\n\n\n Get Involved Now\n\n\n Join Next Meeting",
     "crumbs": [
       "community",
-      "Projects & Publications"
+      "Community Hub"
+    ]
+  },
+  {
+    "objectID": "community/index.html#ecosystem-pulse",
+    "href": "community/index.html#ecosystem-pulse",
+    "title": "Community & Collaboration",
+    "section": "Ecosystem Pulse",
+    "text": "Ecosystem Pulse\nLive activity across the FIMS development pipeline.",
+    "crumbs": [
+      "community",
+      "Community Hub"
+    ]
+  },
+  {
+    "objectID": "community/index.html#getting-involved",
+    "href": "community/index.html#getting-involved",
+    "title": "Community & Collaboration",
+    "section": "Getting Involved",
+    "text": "Getting Involved\nFollow these simple steps to start contributing to the FIMS project today.\n\n\n\nFIMS dashboard",
+    "crumbs": [
+      "community",
+      "Community Hub"
     ]
   },
   {
@@ -114,7 +162,7 @@
     "href": "blog/index.html",
     "title": "FIMS Blog",
     "section": "",
-    "text": "Order By\n      Default\n      \n        Title\n      \n      \n        Date - Oldest\n      \n      \n        Date - Newest\n      \n      \n        Author\n      \n    \n  \n    \n      \n      \n    \n\n\n\n\n\nGrowth Estimation Enters FIMS\n\n\nWelcome to the FIMS Growth Era: a first implementation of growth estimation and a roadmap for what comes next\n\n\n\nlearn\n\ngrowth\n\n\n\n\n\n\nDec 3, 2026\n\n\nDr. Adrianne Wilson\n\n\n\n\n\n\n\nRelease management process\n\n\nReleases of FIMS will follow an orderly process using a quarterly release schedule\n\n\n\nreleases\n\nschedule\n\n\n\n\n\n\nSep 17, 2026\n\n\nKelli Johnson\n\n\n\n\n\n\n\nImplementing New Features in FIMS: A Case Study in Selectivity\n\n\nHow to add new features in FIMS using existing code, GitHub, GitHub issues, and FIMS Implementation Team resources\n\n\n\nlearn\n\nR\n\nopen-science\n\ntesting\n\n\n\n\n\n\nAug 25, 2026\n\n\nAlexander Jensen and Emily Liljestrand\n\n\n\n\n\n\n\nPlanning for 2027\n\n\nAnnual planning for FIMS development for FY2027\n\n\n\nother\n\nschedule\n\ncommunity\n\n\n\n\n\n\nAug 20, 2026\n\n\nKelli Johnson\n\n\n\n\n\n\n\nFIMS CIE Review\n\n\nCIE concludes that FIMS is on the right track\n\n\n\nother\n\ncommunity\n\ntesting\n\n\n\n\n\n\nJul 13, 2026\n\n\nKelli Johnson\n\n\n\n\n\n\n\nR Package Chaos, Solved\n\n\nHow we use {renv} to keep the FIMS ecosystem reproducible and collaborative\n\n\n\nlearn\n\nR\n\nopen science\n\ndiagnostics\n\n\n\n\n\n\nFeb 20, 2026\n\n\nMeg Oshima\n\n\n\n\n\n\n\nFIMS Code Club\n\n\nBeyond the Code: Building a Community\n\n\n\nother\n\ncode-club\n\ncommunity\n\nopen-science\n\n\n\n\n\n\nFeb 17, 2026\n\n\nElizabeth Perl\n\n\n\n\n\nNo matching items",
+    "text": "Order By\n      Default\n      \n        Title\n      \n      \n        Date - Oldest\n      \n      \n        Date - Newest\n      \n      \n        Author\n      \n    \n  \n    \n      \n      \n    \n\n\n\n\n\nConnecting on the Future: SS3 Sunsetting, FIMS v1.0, and What’s Next\n\n\nRecapping our December webinars looking ahead to FIMS v1.0, and honoring Rick Methot’s legacy\n\n\n\nother\n\ncommunity\n\nss3\n\n\n\n\n\n\nDec 14, 2026\n\n\nElizabeth Perl\n\n\n\n\n\n\n\nGrowth Estimation Enters FIMS\n\n\nWelcome to the FIMS Growth Era: a first implementation of growth estimation and a roadmap for what comes next\n\n\n\nlearn\n\ngrowth\n\n\n\n\n\n\nDec 3, 2026\n\n\nDr. Adrianne Wilson\n\n\n\n\n\n\n\nRelease management process\n\n\nReleases of FIMS will follow an orderly process using a quarterly release schedule\n\n\n\nother\n\nreleases\n\nschedule\n\n\n\n\n\n\nSep 17, 2026\n\n\nKelli Johnson\n\n\n\n\n\n\n\nImplementing New Features in FIMS: A Case Study in Selectivity\n\n\nHow to add new features in FIMS using existing code, GitHub, GitHub issues, and FIMS Implementation Team resources\n\n\n\nlearn\n\nR\n\nopen-science\n\ntesting\n\n\n\n\n\n\nAug 25, 2026\n\n\nAlexander Jensen and Emily Liljestrand\n\n\n\n\n\n\n\nPlanning for 2027\n\n\nAnnual planning for FIMS development for FY2027\n\n\n\nother\n\nschedule\n\ncommunity\n\n\n\n\n\n\nAug 20, 2026\n\n\nKelli Johnson\n\n\n\n\n\n\n\nFIMS CIE Review\n\n\nCIE concludes that FIMS is on the right track\n\n\n\nother\n\ncommunity\n\ntesting\n\n\n\n\n\n\nJul 13, 2026\n\n\nKelli Johnson\n\n\n\n\n\n\n\nR Package Chaos, Solved\n\n\nHow we use {renv} to keep the FIMS ecosystem reproducible and collaborative\n\n\n\nlearn\n\nR\n\nopen science\n\ndiagnostics\n\n\n\n\n\n\nFeb 20, 2026\n\n\nMeg Oshima\n\n\n\n\n\n\n\nFIMS Code Club\n\n\nBeyond the Code: Building a Community\n\n\n\nother\n\ncode-club\n\ncommunity\n\nopen-science\n\n\n\n\n\n\nFeb 17, 2026\n\n\nElizabeth Perl\n\n\n\n\n\nNo matching items",
     "crumbs": [
       "community",
       "FIMS Blog"
@@ -210,7 +258,7 @@
     "href": "about/faq.html#transitioning-to-fims",
     "title": "Frequently Asked Questions",
     "section": "Transitioning to FIMS",
-    "text": "Transitioning to FIMS\n\nWill FIMS have all the features of current assessment models?\nThe feature set of some of the currently available assessment platforms have grown organically over several decades and certainly contain unused features, awkward conventions, and other aspects needing attention. For example, the last major refresh of the SS3 concept was more than twenty years ago (2004) when it was converted from FORTRAN to ADMB. All software needs a refresh and FIMS will be that for several assessment platforms. FIMS certainly will start with the major capabilities that are currently available such as simultaneously modeling fish growth and population numbers and to use both age and length and other data. FIMS will also start with some more advanced capabilities, particularly the ability to flexibly model time variation in parameters using random effects. Also, FIMS is being written in a more modular way to reduce duplication and facilitate robust testing of each individual part, following best-practice guides for coding. This has resulted in 78% test coverage, which is unmatched in most assessment software. A defined process for testing, model validation, and code review will support integrating future innovations after they have been proven in research sandboxes.\n\n\nWhen will FIMS be ready to transition to?\nFIMS will have many of the features stock assessment analysts expect in a beta format sometime in 2025. We expect a fully tested and documented stable release to be available in 2026. This includes implementation of fitting to length-composition data, random effects, Bayesian estimation, and SPR-based reference points in 2026.\n\n\nI need a new model. Should I wait for FIMS or use WHAM?\nWHAM is likely to have a fuller complement of features available sooner than FIMS. WHAM is currently available for operational use and approved within the Northeast Region. However, in the future, we expect a subset of models currently using WHAM to transition to FIMS as the FIMS feature set becomes more complete, so using FIMS from the beginning may save time in the long-run. We leave the decision up to you because only you know your timeline and resources available. We highly encourage you to consider FIMS because the knowledge and comradery associated with FIMS will be unlike that found with any previously available platform given that it is the first to start with input from scientists within every center in NOAA Fisheries.\n\n\nWhen will FIMS trainings be offered?\nWe will be offering FIMS trainings in 2025. These initial trainings offered in 2025 will be targeted at early adopters who are willing to debug and file issues when they encounter them. This will allow for the incorporation of user feedback in the code base during 2025–2026 development and release of the first stable version in 2026. In 2026, training will be offered at different levels from novice to expert users, including students.\n\n\nHow can I prepare for the transition to FIMS?\nYou can conduct sensitivity analyses on the model you use for operational assessments to identify which model features have a large impact on model fit and which are included for historical consistency. Documenting the impact missing features have on model fit will help the FIMS team prioritize feature requests. If you haven’t worked with a random effects model, there are a number of papers and course material created by Andrea Havron available to learn more about when and how random effects should be applied in stock assessment models.\n\n\nHow long will existing assessment platforms be maintained, and at what level?\nSupport for existing models written in ADMB will phase out in stages. The first stage has already occurred for some, e.g., SS3, with a commitment to not add major new features in deference to their future consideration by FIMS. The second stage could be cessation of any releases of minor modifications or bug fixes but that may be just a gradual slowdown until re-compiling the code becomes impossible. The third will be relegation of help desk support entirely to the community as crowd sourcing.\nWe recognize that the community often continues use of older models long after new models or model versions are available so the currently available platforms will remain downloadable as an executable from the NMFS Fisheries Integrated Toolbox. Additionally, if the code is publicly available, its code will remain available in its GitHub site.\nThe following factors will affect the stages of SS3 succession: availability in FIMS of capability to address more assessment situations currently addressed by SS3; retirement of the main SS3 developer, Richard Methot; and changes in computer operating systems such that SS3 cannot be re-compiled because ADMB no longer works with those windows, ioS and/or unix compilers. All three of these transition triggers will occur, in no designable order, in 1 to 5 years. We are attempting to future-proof SS3 by building a dev_container for compiling with ADMB and the current suite of operating systems and creating a GoogleGroup user forum to bolster the generality of the help-desk support now provided by the core SS3 developers.\nASAP is currently transitioning to WHAM in the Northeast Region. A research track on WHAM was reviewed in February 2024. The Northeast Regional Coordinating Committee is expected to approve a recommendation from the Research Track Steering Committee to allow stock assessments to transition from ASAP to WHAM during a management track assessment. This is an exception to the rule in the region that all model transitions must be made in a research track. It is not known whether a similar exception will be made for the transition from WHAM to FIMS, nor whether a research track on FIMS will be required in the region. All development on ASAP has stopped with the focus shifted to WHAM.\n\n\nWill there be translators from current platforms to FIMS?\nFor model settings, we recommend using the default model configuration function that will be built into FIMS as a starting point. Then, customizing the model can be done in R as it would not be efficient to programmatically translate the model configurations, e.g., SS3 control file, given the large number of options for settings that will not be provided for FIMS. An R function is currently available to translate SS3 data inputs to the dataframe needed to run a FIMS model, and this data translator will be improved in the next few years as the range of data types used by FIMS is expanded.\nAll ASAP models will likely be converted to WHAM before transitioning to FIMS. There are currently no plans to create a translator from WHAM to FIMS but both packages use R objects to define their models. This might allow future translations of configuration objects to be relatively simple. However, it would likely not be worth the effort to maintain a translator until the input and output format of WHAM and/or FIMS are static.\nDevelopers of BAM have discussed the desirability of translating BAM input files for compatibility with FIMS. This will likely be pursued after FIMS has matured enough for operational use.\n\n\nHow far will FIMS scale towards data-poor models?\nFIMS is primarily designed as an age-structured model. Right now, FIMS can run without age-composition data but estimates are poor. The ability to model data-moderate and data-limited cases is planned for addition in later milestones to facilitate the use of one modeling platform regardless of the amount of data available.",
+    "text": "Transitioning to FIMS\n\nWill FIMS have all the features of current assessment models?\nThe feature set of some of the currently available assessment platforms have grown organically over several decades and certainly contain unused features, awkward conventions, and other aspects needing attention. For example, the last major refresh of the SS3 concept was more than twenty years ago (2004) when it was converted from FORTRAN to ADMB. All software needs a refresh and FIMS will be that for several assessment platforms. FIMS certainly will start with the major capabilities that are currently available such as simultaneously modeling fish growth and population numbers and to use both age and length and other data. FIMS will also start with some more advanced capabilities, particularly the ability to flexibly model time variation in parameters using random effects. Also, FIMS is being written in a more modular way to reduce duplication and facilitate robust testing of each individual part, following best-practice guides for coding. This has resulted in 78% test coverage, which is unmatched in most assessment software. A defined process for testing, model validation, and code review will support integrating future innovations after they have been proven in research sandboxes.\n\n\nWhen will FIMS be ready to transition to?\nWe expect a fully tested and documented stable release to be available September 30, 2027. This includes implementation of fitting to length-composition data, fitting to sex-specific data, random effects, SPR-based reference points, and several other features. See our Planning Project board for more specific information on the timeline of individual features.\n\n\nI need a new model. Should I wait for FIMS or use WHAM?\nWHAM is likely to have a fuller complement of features available sooner than FIMS. WHAM is currently available for operational use and approved within the Northeast Region. However, in the future, we expect a subset of models currently using WHAM to transition to FIMS as the FIMS feature set becomes more complete, so using FIMS from the beginning may save time in the long-run. We leave the decision up to you because only you know your timeline and resources available. We highly encourage you to consider FIMS because the knowledge and comradery associated with FIMS will be unlike that found with any previously available platform given that it is the first to start with input from scientists within every center in NOAA Fisheries.\n\n\nWhen will FIMS trainings be offered?\nWe will be offering FIMS trainings in 2027. These initial trainings offered in 2027 will be targeted at early adopters who are willing to debug and file issues when they encounter them. This will allow for the incorporation of user feedback in the code base during 2025–2027 development and release of the first stable version in 2027. In 2027, training will be offered at different levels from novice to expert users, including students.\n\n\nHow can I prepare for the transition to FIMS?\nYou can conduct sensitivity analyses on the model you use for operational assessments to identify which model features have a large impact on model fit and which are included for historical consistency. Documenting the impact missing features have on model fit will help the FIMS team prioritize feature requests. If you haven’t worked with a random effects model, there are a number of papers and course material created by Andrea Havron available to learn more about when and how random effects should be applied in stock assessment models. Additionally, we have a blog post about webinars that we hosted with the SS3 and FIMS teams about the transition to FIMS.\n\n\nHow long will existing assessment platforms be maintained, and at what level?\nSupport for existing models written in ADMB will phase out in stages. The first stage has already occurred for some, e.g., SS3, with a commitment to not add major new features in deference to their future consideration by FIMS. The second stage could be cessation of any releases of minor modifications or bug fixes but that may be just a gradual slowdown until re-compiling the code becomes impossible. The third will be relegation of help desk support entirely to the community as crowd sourcing.\nWe recognize that the community often continues use of older models long after new models or model versions are available so the currently available platforms will remain downloadable as an executable from the NMFS Fisheries Integrated Toolbox. Additionally, if the code is publicly available, its code will remain available in its GitHub site.\nThe following factors will affect the stages of SS3 succession: availability in FIMS of capability to address more assessment situations currently addressed by SS3; retirement of the main SS3 developer, Richard Methot; and changes in computer operating systems such that SS3 cannot be re-compiled because ADMB no longer works with those windows, ioS and/or unix compilers. All three of these transition triggers will occur, in no designable order, in 1 to 5 years. We are attempting to future-proof SS3 by building a dev_container for compiling with ADMB and the current suite of operating systems and creating a GoogleGroup user forum to bolster the generality of the help-desk support now provided by the core SS3 developers.\nASAP is currently transitioning to WHAM in the Northeast Region. A research track on WHAM was reviewed in February 2024. The Northeast Regional Coordinating Committee is expected to approve a recommendation from the Research Track Steering Committee to allow stock assessments to transition from ASAP to WHAM during a management track assessment. This is an exception to the rule in the region that all model transitions must be made in a research track. It is not known whether a similar exception will be made for the transition from WHAM to FIMS, nor whether a research track on FIMS will be required in the region. All development on ASAP has stopped with the focus shifted to WHAM.\n\n\nWill there be translators from current platforms to FIMS?\nWe are focused on helping scientists convert their data from other frameworks to FIMS rather than their model settings. For setting up your model, once your data is converted, you can pass your data object to (FIMS::setup_default_parameters())[https://noaa-fims.github.io/FIMS/reference/setup_default_parameters.html] to create table of parameters. The parameters can then be customized using standard R functions.\nAn R function is currently available in {r4ss} to translate SS3 data inputs to the data frame needed to run a FIMS model (ss3_data_to_fims). This function will continue to be improved upon as the range of data types used by FIMS is expanded.\nAll ASAP models will likely be converted to WHAM before transitioning to FIMS. There are currently no plans to create a translator from WHAM to FIMS but both packages use R objects to define their models. This might allow future translations of configuration objects to be relatively simple. However, it would likely not be worth the effort to maintain a translator until the input and output format of WHAM and/or FIMS are static.\nDevelopers of BAM have discussed the desirability of translating BAM input files for compatibility with FIMS. This will likely be pursued after FIMS has matured enough for operational use.\n\n\nHow far will FIMS scale towards data-poor models?\nFIMS is primarily designed as an age-structured model. Right now, FIMS can run without age-composition data but estimates are poor. The ability to model data-moderate and data-limited cases is planned for addition in later milestones to facilitate the use of one modeling platform regardless of the amount of data available.",
     "crumbs": [
       "about",
       "FAQ"
@@ -591,7 +639,7 @@
     "href": "about/contributors.html#contributors",
     "title": "FIMS Team",
     "section": "Contributors",
-    "text": "Contributors\nContributors are listed below with profile links.\n\n\n\n\n  ChristineStawitz-NOAA \n\n\n  Andrea-Havron-NOAA \n\n\n  Bai-Li-NOAA \n\n\n  kellijohnson-NOAA \n\n\n  msupernaw \n\n\n  k-doering-NOAA \n\n\n\n\n  grantdadams \n\n\n  nathanvaughan-NOAA \n\n\n  JaneSullivan-NOAA \n\n\n  awilnoaa \n\n\n  Eshaan-byte \n\n\n  iantaylor-NOAA \n\n\n\n\n  e-perl-NOAA \n\n\n  szu-yun-ko \n\n\n  MOshima-PIFSC \n\n\n  JonBrodziak \n\n\n  timjmiller \n\n\n  alexjensen-NOAA \n\n\n\n\n  Rohith-1717 \n\n\n  jimianelli \n\n\n  ericward-noaa \n\n\n  peterkuriyama-NOAA \n\n\n  abhinav-1305 \n\n\n  aman-raj-srivastva \n\n\n\n\n  KyleShertzer-NOAA \n\n\n  codeafridi \n\n\n  LNo-cz \n\n\n  mciechanumich \n\n\n  Nimra-Arshad51 \n\n\n  RicardoYin01 \n\n\n\n\n  samanthatrueman \n\n\n  Srajald \n\n\n  VedantMadane \n\n\n  vivek0913",
+    "text": "Contributors\nContributors are listed below with profile links.\n\n\n\n\n  ChristineStawitz-NOAA \n\n\n  Andrea-Havron-NOAA \n\n\n  Bai-Li-NOAA \n\n\n  kellijohnson-NOAA \n\n\n  msupernaw \n\n\n  k-doering-NOAA \n\n\n\n\n  grantdadams \n\n\n  nathanvaughan-NOAA \n\n\n  JaneSullivan-NOAA \n\n\n  awilnoaa \n\n\n  Eshaan-byte \n\n\n  iantaylor-NOAA \n\n\n\n\n  e-perl-NOAA \n\n\n  szu-yun-ko \n\n\n  MOshima-PIFSC \n\n\n  JonBrodziak \n\n\n  timjmiller \n\n\n  alexjensen-NOAA \n\n\n\n\n  Rohith-1717 \n\n\n  jimianelli \n\n\n  ericward-noaa \n\n\n  peterkuriyama-NOAA \n\n\n  stacktrace-lgtm \n\n\n  aman-raj-srivastva \n\n\n\n\n  KyleShertzer-NOAA \n\n\n  codeafridi \n\n\n  LNo-cz \n\n\n  mciechanumich \n\n\n  Nimra-Arshad51 \n\n\n  RicardoYin01 \n\n\n\n\n  samanthatrueman \n\n\n  Srajald \n\n\n  VedantMadane \n\n\n  vivek0913",
     "crumbs": [
       "about",
       "FIMS Team"
@@ -846,119 +894,92 @@
     "text": "Conclusion\nThe bottom line here is that no new PRs will be reviewed the week of a release and releases will happen on the last Wednesday of each quarter! So, plan accordingly. Stay tuned for more guidance regarding release notes and how to style your commit messages to have them easily incorporated into the release notes."
   },
   {
-    "objectID": "community/index.html",
-    "href": "community/index.html",
-    "title": "Community & Collaboration",
+    "objectID": "blog/ss3_to_fims_webinars.html",
+    "href": "blog/ss3_to_fims_webinars.html",
+    "title": "Connecting on the Future: SS3 Sunsetting, FIMS v1.0, and What’s Next",
     "section": "",
-    "text": "FIMS Open Science Ecosystem\n\n\nJoin a global network of scientists, developers, and researchers building the future of fisheries integrated modeling. Open source, collaborative, and peer-reviewed.\n\n\n\n Get Involved Now\n\n\n Join Next Meeting",
+    "text": "What an incredible turnout! Over the first week of December, roughly 120 stock assessment scientists, collaborators, SSC members, and others gathered across two webinar sessions to talk about a major transition point for our community: the sunsetting of Stock Synthesis 3 (SS3) and the upcoming version 1.0 release of the Fisheries Integrated Modeling System (FIMS).\nStock assessment modeling in NOAA Fisheries and across the globe has been shaped for decades by SS3 and the vision of Rick Methot. With Rick stepping into retirement on December 31, 2026, these sessions were equal parts celebration, practical roadmap, and open dialogue.\nWhether you were able to attend one of the sessions live or are catching up now, here is a complete recap of the presentations, discussion points, timeline, and resources shared."
+  },
+  {
+    "objectID": "blog/ss3_to_fims_webinars.html#presentations-slide-decks",
+    "href": "blog/ss3_to_fims_webinars.html#presentations-slide-decks",
+    "title": "Connecting on the Future: SS3 Sunsetting, FIMS v1.0, and What’s Next",
+    "section": "Presentations & Slide Decks",
+    "text": "Presentations & Slide Decks\nBoth presentations from the webinars are embedded below so you can flip through the slides directly or download them for reference.\n\n\n\n\n\n\nNoteCan’t see the embedded slides?\n\n\n\nIf your browser or device doesn’t render inline PDFs, you can view or download each file directly:\n\nDownload SS3 Sunsetting Presentation (PDF)\nDownload FIMS v1.0 Overview Presentation (PDF)\n\n\n\n\n🌅 SS3 Sunsetting Presentation\nRick walked through the history and transition timeline for SS3 as we look toward next-generation tools.\n\n  \n  \n\n\n\n🚀 FIMS v1.0 Overview Presentation\nKelli Johnson then showcased what is landing in FIMS v1.0, how the modular framework works under the hood, and where the project is headed in 2027 and beyond."
+  },
+  {
+    "objectID": "blog/ss3_to_fims_webinars.html#community-qa-highlights",
+    "href": "blog/ss3_to_fims_webinars.html#community-qa-highlights",
+    "title": "Connecting on the Future: SS3 Sunsetting, FIMS v1.0, and What’s Next",
+    "section": "💬 Community Q&A Highlights",
+    "text": "💬 Community Q&A Highlights\nWe had active discussions during both webinars. Here are some key take-aways from those discussions:\n\nTransitioning to FIMS for Catch Advice & Management\n\nWhen can SSCs expect to see FIMS assessments for catch advice?\nHere is our estimated rollout plan:\n\nNow through early 2027: Every NOAA Fisheries Science Center currently has a representative stock case study in progress, plus Pacific hake. In February 2027, Pacific hake will have a comparison model presented.\n2027–2028: You will see a few comparison models presented to Scientific and Statistical Committees (SSCs) in 2027, followed by an expanded suite of comparisons in 2028.\n2029 Goal: The target is to transition from side-by-side comparison models to full FIMS assessments formally adopted for fishery management advice.\n\nWhat about data-moderate and data-poor stocks?\nFIMS is being engineered for the complete continuum—from data-limited to data-rich:\n\nThe Hawaiian ʻōpakapaka case study reflects a relatively data-limited situation with restricted age information.\nA surplus production model is currently in development in a feature branch.\nThe ultimate goal is a single integrated platform that scales with whatever data you have.\n\n\n\n\nRick’s Next Chapter & Future SS3 Features\n\nIs Rick stepping away entirely?\nWhile December 31, 2026 marks his official NOAA retirement date, Rick plans to stay in “light contact” with both the SS3 and FIMS development communities moving forward.\nHow long will the SS3 Forum stay open?\nThe SS3 Forum will remain active and supported through 2027.\nWhat features is Rick most excited to see in FIMS?\n\nFlexible random effects implementations.\n\nWhat is Rick’s vision for future model features?\n\nInteractions between area-specific growth and movement across multiple areas.\nThe use of platoons to represent size-selective mortality effects on population size-at-age data.\nUse of ensemble models to represent structural uncertainty.\n\n\n\n\nPerformance, Tools, and Integrations\n\nHow does runtime compare between SS3 and FIMS?\nIt varies with model complexity. The FIMS team is benchmarking overall runtime, model fitting efficiency, and uncertainty estimation. Because FIMS currently generates comprehensive output objects, we are evaluating options similar to SS3 that allow users to toggle uncertainty estimation off for specific parameters when fast turnarounds or profile runs are needed.\nWhat about integration with FLR (Fisheries Library for R)?\nWe are hoping to engage with the FLR team in the future to ensure seamless interoperability between FIMS outputs and the FLR ecosystem. If you are part of the FLR team or know someone who is, please let them know that we would love to discuss this with them!\nVisualization tools:\nKeep an eye out for {stockplotr}, a companion package designed to streamline plotting and diagnostics for assessment model outputs.\n\n\n\n🎓 Training, Academics, and AI Protocols\n\nWhat training will be available for assessment scientists and graduate students?\n\n2027 Focus: Comprehensive training initiatives will roll out across U.S. science centers first, featuring both in-person workshops and virtual options. Following this, trainings will expand to academic and international partners.\nUniversity partnerships: The University of Washington will teach a stock assessment course featuring FIMS comparison models. This will be the first time that FIMS is introduced and taught at a graduate student level!\nSelf-directed learning: All training modules, vignettes, and documentation are being designed to support self-guided study at your own pace.\n\nIs AI used in FIMS development?\nYes, team members leverage AI tools such as GitHub Copilot, Google Gemini, and others for routine coding tasks. All contributions strictly adhere to NOAA AI policies, which mandate human-in-the-loop oversight and rigorous peer review on every pull request."
+  },
+  {
+    "objectID": "blog/ss3_to_fims_webinars.html#essential-links-ways-to-connect",
+    "href": "blog/ss3_to_fims_webinars.html#essential-links-ways-to-connect",
+    "title": "Connecting on the Future: SS3 Sunsetting, FIMS v1.0, and What’s Next",
+    "section": "🔗 Essential Links & Ways to Connect",
+    "text": "🔗 Essential Links & Ways to Connect\nFIMS thrives on community feedback. As we count down to the v1.0 milestone, here is where you can explore code, check progress, and join the conversation:\n\n\n\nResource\nWhat It’s For\n\n\n\n\n🌐 FIMS Website\nProject news, team updates, and architecture overviews\n\n\n📦 FIMS R Pkgdown\nFunction reference, installation guides, and vignettes\n\n\n📅 FIMS Calendar\nKeep up to date with FIMS events such as office hours, code club, and much more!\n\n\n📋 FIMS GitHub Project Board\nLive tracking of milestones, deliverables, and development tasks\n\n\n🧪 FIMS Case Studies\nReal-world bridge models comparing FIMS to legacy models\n\n\n📈 {stockplotr} Package\nModern plotting and diagnostics for stock assessment outputs\n\n\n📬 FIMS Newsletter\nSubscribe our monthly newsletter as well as alerts when new blog posts come out!\n\n\n💡 FIMS GitHub Discussions\nAsk questions, request features, or report edge cases\n\n\n\nHave a question or want to get involved in testing early models? Drop a note on GitHub Discussions, reach out via our contact form, or email a member of the FIMS Team."
+  },
+  {
+    "objectID": "community/projects.html",
+    "href": "community/projects.html",
+    "title": "Projects & Publications",
+    "section": "",
+    "text": "Placeholder content for projects and publications page. This page will include information about FIMS-related projects and publications, including links to relevant papers, reports, and other resources.\n\nCurrent projects\n\n{stockplotr}\nCenter for Independent Experts (CIE) Review\nOnce a month training opportunities via Google Meet\nManuscript on random effects\nManuscript on Dirichlet-multinomial distribution for composition data\nInternal versus external estimation of growth\n\n\n\nRelated projects\n\nThe Fisheries Integrated Toolbox\nStock Assessment Dictionary Project\nPartially Automated Stock Assessment Reporting {asar}",
     "crumbs": [
       "community",
-      "Community Hub"
+      "Projects & Publications"
     ]
   },
   {
-    "objectID": "community/index.html#ecosystem-pulse",
-    "href": "community/index.html#ecosystem-pulse",
-    "title": "Community & Collaboration",
-    "section": "Ecosystem Pulse",
-    "text": "Ecosystem Pulse\nLive activity across the FIMS development pipeline.",
-    "crumbs": [
-      "community",
-      "Community Hub"
-    ]
-  },
-  {
-    "objectID": "community/index.html#getting-involved",
-    "href": "community/index.html#getting-involved",
-    "title": "Community & Collaboration",
-    "section": "Getting Involved",
-    "text": "Getting Involved\nFollow these simple steps to start contributing to the FIMS project today.\n\n\n\nFIMS dashboard",
-    "crumbs": [
-      "community",
-      "Community Hub"
-    ]
-  },
-  {
-    "objectID": "get-started/contributor.html",
-    "href": "get-started/contributor.html",
+    "objectID": "get-started/decision-maker.html",
+    "href": "get-started/decision-maker.html",
     "title": "FIMS",
     "section": "",
-    "text": "New User  Intermediate User  Contributor  Decision Maker\n\n\n\n\nLet’s get you ready to contribute to FIMS.\n\n\n\n\n\n\n\n\n\n\n\nFirst, let’s make sure you are plugged in to the FIMS community!\n\n Keep up on the Community Page\n Get involved in GitHub discussions\n Subscribe to our newsletter\n View and add the FIMS calendar, especially Code Clubs!\n\n\n\n\n\n\n\n\n\nFamiliarize yourself with our contributor’s guides for our various projects.\n\n Contributing to FIMS Source Code\n Contributing Case Studies\n Contributing a Blog Post or to the Website\n\n\n\n\n\n\n\n\n\nExplore advanced features in FIMS through these vignettes.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn from real-world applications of FIMS using our case studies.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn about the different functions available in FIMS and how to use them.\n\nStart \n\n\n\n\n\n\n\n\n\nExplore the C++ documentation for advanced FIMS development.\n\nStart \n\n\n\n\n\n\n\n\n\n\n\n\n\n\nExplore the RTMB extension for FIMS\n\n\n\n\n\n\n\n\n\nUpcoming events like Code Clubs, tutorials, etc."
+    "text": "New User  Intermediate User  Contributor  Decision Maker\n\n\n\n\nLet’s get you ready to make informed decisions using outputs from a FIMS model.\n\n\n\n\n\n\n\n\n\n\n\nJoin the community and tell us about your research if you haven’t done so already.\n\nStart \n\n\n\n\n\n\n\n\n\nExplore advanced features in FIMS through these vignettes.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn from real-world applications of FIMS using our case studies.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn about the different functions available in FIMS and how to use them.\n\nStart \n\n\n\n\n\n\n\n\n\nExplore the C++ documentation for advanced FIMS development.\n\nStart \n\n\n\n\n\n\n\n\n\n\n\n\n\n\nExplore the RTMB extension for FIMS\n\n\n\n\n\n\n\n\n\nUpcoming events like Code Clubs, tutorials, etc."
   },
   {
-    "objectID": "get-started/contributor.html#welcome",
-    "href": "get-started/contributor.html#welcome",
+    "objectID": "get-started/decision-maker.html#welcome",
+    "href": "get-started/decision-maker.html#welcome",
     "title": "FIMS",
     "section": "",
-    "text": "Let’s get you ready to contribute to FIMS."
+    "text": "Let’s get you ready to make informed decisions using outputs from a FIMS model."
   },
   {
-    "objectID": "get-started/documentation.html",
-    "href": "get-started/documentation.html",
-    "title": "Documentation",
+    "objectID": "get-started/equations.html",
+    "href": "get-started/equations.html",
+    "title": "FIMS Equation Catalog",
     "section": "",
-    "text": "{pkgdown} site for the {FIMS} R package.\n\nGo to site \n\n\n\n\n\n\n\n\n\nC++ functions documentation through Doxygen.\n\nGo to site",
+    "text": "Loading equation catalog...",
     "crumbs": [
       "get started",
-      "Documentation"
+      "Equations"
     ]
   },
   {
-    "objectID": "get-started/documentation.html#links-to-documentation",
-    "href": "get-started/documentation.html#links-to-documentation",
-    "title": "Documentation",
-    "section": "",
-    "text": "{pkgdown} site for the {FIMS} R package.\n\nGo to site \n\n\n\n\n\n\n\n\n\nC++ functions documentation through Doxygen.\n\nGo to site",
-    "crumbs": [
-      "get started",
-      "Documentation"
-    ]
-  },
-  {
-    "objectID": "get-started/documentation.html#see-ways-to-improve-our-documentation-let-us-know",
-    "href": "get-started/documentation.html#see-ways-to-improve-our-documentation-let-us-know",
-    "title": "Documentation",
-    "section": "See ways to improve our documentation? Let us know!",
-    "text": "See ways to improve our documentation? Let us know!\nOur documentation is always evolving and improving. We welcome and encourage users to open issues if they see ways we can improve our documentation or to submit a Pull Request after making changes themselves.\n\nOpen an Issue for FIMS Documentation\nOpen an Issue for the Website\nSee Contributing Guidelines to Make a PR Yourself!",
-    "crumbs": [
-      "get started",
-      "Documentation"
-    ]
-  },
-  {
-    "objectID": "get-started/index.html",
-    "href": "get-started/index.html",
-    "title": "Get Started",
-    "section": "",
-    "text": "Unsure where to start? Choose your path!\n\nSelect the user pathway that best describes your goals. Click on the button for each pathway to see all of the resources available.\n\n\n\n\n\n\n\nI am a new user\nGet connected to FIMS resources and learn how to run a model in FIMS.\n\n Welcome to FIMS!\n Running a basic FIMS model\n FIMS Input Data\n\n\nStart New User Path \n\n\n\n\n\n\n\n\nI am an intermediate user\nGo beyond the default configurations, run diagnostics, etc.\n\n Diagnostics\n Changing model configurations\n Comparing FIMS to other models\n\n\nStart Intermediate User Path \n\n\n\n\n\n\n\n\nI want to contribute\nLearn how to contribute contribute code, documentation, testing, etc. to FIMS!\n\n Contributor guidelines\n Good first issues\n FIMS project board\n\n\nStart Contributor Path \n\n\n\n\n\n\n\n\nI am a decision maker or manager\nLearn how to interpret FIMS outputs and use them to inform decision making.\n\n FAQ\n Project milestones\n Projects & publications\n\n\nStart Decision Maker Path",
-    "crumbs": [
-      "get started",
-      "Get Started"
-    ]
-  },
-  {
-    "objectID": "get-started/new-user.html",
-    "href": "get-started/new-user.html",
+    "objectID": "get-started/intermediate-user.html",
+    "href": "get-started/intermediate-user.html",
     "title": "FIMS",
     "section": "",
-    "text": "New User  Intermediate User  Contributor  Decision Maker\n\n\n\n\nLet’s get you set up to run your first model in FIMS.\n\n\n\n\n\n\n\n\n\n\n\nUse the links below to learn more about FIMS.\n\n FAQs\n Check out our blog\n\n\n\n\n\n\n\n\n\nIntroduce yourself and get involved in the FIMS community.\n\n Introduce yourself to the team\n Get involved in other discussions\n View and add the FIMS calendar\n Subscribe to our newsletter\n\n\n\n\n\n\n\n\n\nWalk through the model and data initial setup and familiarize yourself with the interface.\n\n Introduction to FIMS\n FIMS Input Data\n\n\n\n\n\n\n\n\n\nRun diagnostic checks to ensure your model is properly configured.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn about the different functions available in FIMS and how to use them.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn about transitioning to FIMS from other frameworks and how to adapt your workflow.\n\nStart \n\n\n\n\n\n\n\n\n\n\n\n\n\nOther R packages for FIMS."
+    "text": "New User  Intermediate User  Contributor  Decision Maker\n\n\n\n\nTime to move into projections and customizations.\n\n\n\n\n\n\n\n\n\n\n\nLearn how to run simple projections in FIMS.\n\nStart \n\n\n\n\n\n\n\n\n\nLearn how to run FIMS in virtual environments.\n\nStart \n\n\n\n\n\n\n\n\n\nCompare FIMS features with other modeling frameworks.\n\nStart \n\n\n\n\n\n\n\n\n\nStay updated on our blog posts and updates.\n\nStart"
   },
   {
-    "objectID": "get-started/new-user.html#welcome",
-    "href": "get-started/new-user.html#welcome",
+    "objectID": "get-started/intermediate-user.html#you-have-leveled-up",
+    "href": "get-started/intermediate-user.html#you-have-leveled-up",
     "title": "FIMS",
     "section": "",
-    "text": "Let’s get you set up to run your first model in FIMS."
+    "text": "Time to move into projections and customizations."
   },
   {
-    "objectID": "get-started/resources.html",
-    "href": "get-started/resources.html",
-    "title": "Resources",
+    "objectID": "get-started/packages.html",
+    "href": "get-started/packages.html",
+    "title": "FIMS R Packages",
     "section": "",
-    "text": "Order By\n      Default\n      \n        Title\n      \n    \n  \n    \n      \n      \n    \n\n\n\n\n\nr4MAS\n\n\n\nSS3\n\n\n\n\nPackage to translate stock synthesis input files into MAS inputs\n\n\n\n\n\n\n\n\n\n\ncplusplus.com\n\n\n\nC++\n\ntraining\n\n\n\n\nA fast-paced, self-teaching tutorial covering the modern concepts of C++.\n\n\n\n\n\n\n\n\n\n\ngeeksforgeeks.org\n\n\n\nC++\n\ntraining\n\n\n\n\nFree online tutorials for many computer programming languages, including C++.\n\n\n\n\n\n\n\n\n\n\nlearncpp.com\n\n\n\nC++\n\ntraining\n\n\n\n\nSkill up with free C++ tutorials.\n\n\n\n\n\n\n\n\n\n\npositioniseverything.net\n\n\n\nC++\n\ntraining\n\n\n\n\nThe latest coding and computing news & tips for C++.\n\n\n\n\n\n\n\n\n\n\ndocs.microsoft.com\n\n\n\nC++\n\ndocumentation\n\n\n\n\nDocumentation for the C++ Standard Library, which contains functions that perform services such as input and output and provide efficient implementations of frequently used operations.\n\n\n\n\n\n\n\n\n\n\nrcpp.org\n\n\n\nRcpp\n\ntraining\n\n\n\n\nNumerous examples, as well as extensive documentation, to facilitate the use of Rcpp.\n\n\n\n\n\n\n\n\n\n\ngithub.com/RcppCore\n\n\n\nRcpp\n\ngithub\n\ndocumentation\n\n\n\n\nSource code for Rcpp.\n\n\n\n\n\n\n\n\n\n\nmjdenny.com\n\n\n\nRcpp\n\ntraining\n\n\n\n\nA tutorial that was originally presented as part of a 3-day intensive Data Science Workshop at UMass Amherst in June 2015 on using Rcpp.\n\n\n\n\n\n\n\n\n\n\nRcpp in Advanced R\n\n\n\nRcpp\n\n\n\n\nHigh performance functions with Rcpp within the Advanced R online resource by Hadley Wickham\n\n\n\n\n\n\n\n\n\n\nRcpp: Seamless R and C++ Integration\n\n\n\nRcpp\n\n\n\n\n“Eddelbuettel, D., & Francois, R. (2011). Rcpp: Seamless R and C++ Integration. Journal of Statistical Software, 40(8), 1–18. 10.18637/jss.v040.i08”\n\n\n\n\n\n\n\n\n\n\nRcpp for everyone\n\n\n\nRcpp\n\n\n\n\nRcpp for everyone by Masaki E. Tsuda focuses on providing necessary information to users who are not familiar with C++\n\n\n\n\n\n\n\n\n\n\nExposing C++ functions and classes with Rcpp modules\n\n\n\nRcpp\n\n\n\n\n‘Exposing C++ functions and classes with Rcpp modules’ by Dirk Eddelbuettel and Romain François focuses on Rcpp modules that allow programmers to expose C++ functions and classes to R with relative ease\n\n\n\n\n\n\n\n\n\n\nRcpp quick reference\n\n\n\nRcpp\n\n\n\n\nA short pdf produced by the authors of the Rcpp package that is analogous to a tidyverse cheat sheet\n\n\n\n\n\n\n\n\nNo matching items",
+    "text": "FIMS\n\n\n\nvignettes\n\ndoxygen\n\nTMB\n\nC++\n\n\n\nThe primary package of FIMS\n\n\n\n\n\n\n\n\n\n\n\n\nFIMSRTMB\n\n\n\nTMB\n\nRTMB\n\n\n\nThe repository for development of the RTMB branch of FIMS\n\n\n\n\n\n\n\n\n\n\n\n\nstockplotr\n\n\n\ntables\n\nfigures\n\nreports\n\n\n\nTables and figures for the results of stock assessment models\n\n\n\n\n\n\n\n\n\n\n\n\nasar\n\n\n\nreports\n\nQuarto\n\n\n\nQuarto template files for a U.S. stock assessment report\n\n\n\n\n\n\n\n\n\n\n\n\nSparseNUTS\n\n\n\nMCMC\n\nTMB\n\nRTMB\n\nStan\n\n\n\nSparse no-U-turn sampling for TMB and RTMB models\n\n\n\n\n\n\n\n\n\n\n\n\nfims-pkgdown-template\n\n\n\npkgdown\n\ntemplate\n\n\n\nTemplate providing pkgdown theme files for FIMS R packages\n\n\n\n\n\n\n\n\n\n\n\n\necosystemom\n\n\n\nsimulation\n\necosystem\n\n\n\nEcosystem operating model. Generates data sets from ecosystem model scenarios for stock assessment models.\n\n\n\n\n\n\n\n\n\n\n\n\nfishprior\n\n\n\nBayesian\n\npriors\n\n\n\nAn R package to generate priors for models that assess the status of marine resources\n\n\n\n\n\nNo matching items",
     "crumbs": [
       "get started",
-      "Resources"
+      "FIMS-Associated Packages"
     ]
   },
   {
