@@ -87,11 +87,12 @@ We had active discussions during both webinars. Here are some key take-aways fro
     While December 31, 2026 marks his official NOAA retirement date, Rick plans to stay in "light contact" with both the SS3 and FIMS development communities moving forward.
 -   **How long will the SS3 Forum stay open?**  
     The SS3 Forum will remain active and supported through **2027**.
--   **What features is Rick most excited to see in FIMS that never made it into SS3?**  
-    A few cutting-edge modeling concepts:
+-   **What features is Rick most excited to see in FIMS?**
     -   Flexible random effects implementations.
-    -   Complex interactions between growth and movement across multiple areas.
-    -   The use of platoons to represent size-selective mortality effects on population size-at-age as a reversible process.  
+-   **What is Rick's vision for future model features?**  
+    -   Interactions between area-specific growth and movement across multiple areas.
+    -   The use of platoons to represent size-selective mortality effects on population size-at-age.
+    -   Use of ensemble models to represent structural uncertainty
 
 ### Performance, Tools, and Integrations
 
