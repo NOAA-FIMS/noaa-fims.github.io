@@ -33,7 +33,7 @@ If your browser or device doesn't render inline PDFs, you can view or download e
 
 ### 🌅 SS3 Sunsetting Presentation
 
-Rick Methot walked through the history and transition timeline for SS3 as we look toward next-generation tools.
+Rick walked through the history and transition timeline for SS3 as we look toward next-generation tools.
 
 ```{=html}
 <div class="ratio ratio-16x9 my-3" style="min-height: 480px;">
