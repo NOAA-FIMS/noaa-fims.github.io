@@ -1,0 +1,81 @@
+---
+title: "FIMS Champion Starter Kit"
+subtitle: "Ready-to-use slides, demo guidance, and talking points for introducing FIMS to your team."
+---
+
+Use these materials to run a 15-minute lunch-and-learn, lab meeting demo, or 1-on-1 walkthrough with a colleague—no need to build anything from scratch.
+
+---
+
+## 1. 10-Minute "Intro to FIMS" Slide Deck Outline
+
+Use this 6-slide structure to introduce FIMS at a lab meeting or Science Center seminar. Keep each slide to 1–2 minutes.
+
+
+---
+
+## 2. Running the Live Demo (`fims-demo` Vignette)
+
+Rather than maintaining a separate demo script, use the official **`fims-demo` vignette** as your walkthrough so colleagues see the exact same workflow they will find in the documentation.
+
+*   **View online:** [Introducing FIMS (`fims-demo`)](https://noaa-fims.github.io/FIMS/articles/fims-demo.html)
+*   **Open locally in R:** Once FIMS is installed, run `vignette("fims-demo", package = "FIMS")` to open the vignette, or `edit(vignette("fims-demo", package = "FIMS"))` to pull the executable R code straight into your editor.
+
+> **Champion Tip:** Run through the vignette once before your meeting to confirm your local install is up to date. If someone asks about installing on Windows, point them to the pre-compiled R-universe instructions on the [Get Started](https://noaa-fims.github.io/get-started) page so they avoid C++ toolchain setup.
+
+---
+
+## 3. Responding to Common Concerns
+
+Colleagues will ask candid questions—especially during busy assessment cycles. Here are honest, grounded ways to respond:
+
+*   **"Why should I spend time on FIMS when the badge says *experimental*?"**
+    *   *Response:* "You don't need to replace your operational assessment tomorrow. Trying it now on a benchmark or side-by-side comparison is the best way to make sure FIMS actually supports the fleet structures, diagnostics, and outputs our region needs before it locks in."
+*   **"I don't know C++. Can I still use or help with FIMS?"**
+    *   *Response:* "Yes. Day-to-day modeling happens entirely in R. Even if you never touch C++, testing models, comparing outputs to legacy runs, and reporting confusing error messages or missing diagnostics are some of the highest-value contributions you can make."
+*   **"How does FIMS compare to [SS3 / ASAP / BAM / WHAM]?"**
+    *   *Response:* "Those tools are mature and battle-tested, and FIMS isn't trying to erase them overnight. The long-term advantage of FIMS is having multiple model types in one modular, open-source framework so we spend less time fighting different input/output formats."
+*   **"I don't have time to learn a whole new framework right now."**
+    *   *Response:* "Totally fair. If you have 15 minutes next week, we can just install it and run the `fims-demo` vignette together so you've seen how it works—zero commitment beyond that."
+
+---
+
+## Draft Welcome Email
+
+> Subject: Welcome to the FIMS Champions network!
+> Hi [Name],
+> 
+> Thanks for raising your hand to be a FIMS Champion! We’re really glad to have you on board—especially given your interest in [reference their track or species/goal from the Google Form, e.g., testing FIMS on groundfish benchmarks / helping colleagues at NWFSC get started].
+>  
+> As a reminder, this is completely flexible around your assessment cycles (~2–4 hours a month, or whatever fits your schedule). You don't need to be a FIMS expert to make a big impact—just sharing what you learn and passing along honest feedback from your team helps shape the package as we move forward.
+> 
+> Three easy ways to get started:
+> 
+> Explore the Starter Kit: Grab the FIMS Champion Starter Kit, which includes our 10-minute intro slide deck, talking points for common questions, and a link to the fims-demo vignette for live walkthroughs.
+> 
+> Join our next Champions Coworking Call: We meet monthly on [Day/Time, e.g., the first Wednesday of the month at 1:00 PM ET] to preview upcoming updates, troubleshoot edge cases, and hear what other centers are trying. Drop in whenever you can: [Calendar Invite / Meeting Link].
+> 
+> Say hello on GitHub: If you haven't already, drop a quick note on our GitHub Discussions board so other champions and the core team know what you're working on.
+> 
+> [Optional—include if they checked "1-on-1 onboarding chat" on the form:]
+> I saw you'd like to do a quick onboarding chat. Feel free to grab 15 minutes here: [Scheduling Link]—or just reply with a couple of times that work for you next week.
+> 
+> Thanks again for helping us build a stronger FIMS community. Reply anytime if you hit a snag or have an idea!
+> 
+> Best,
+> 
+> [Your Name]
+> 
+> [Your Role / NOAA Fisheries FIMS Team]
+> 
+> noaa-fims.github.io
+
+
+## Monthly FIMS Champions Call (45 Minutes)
+
+| TimeSegment | Focus | 
+| ------------|-------|
+| 0:00 – 0:05 | Welcome & Quick Wins - Greet new champions. Ask everyone to drop one quick update in the chat or shared notes (e.g., "Installed FIMS on a colleague's laptop," "Ran fims-demo at our lab meeting," or "Just here to listen today").|
+| 0:05 – 0:15 | Core Team Update - A 10-minute max briefing on what changed since last month—new releases, progress on the RTMB transition, updated vignettes, or upcoming features where early feedback is needed.|
+| 0:15 – 0:40 | Open Floor: Show-and-Tell & Troubleshooting - Champions share screen to walk through a benchmark comparison, troubleshoot an error, or ask "How would I model X in FIMS?" Core devs help diagnose live or log a GitHub Issue on the spot.|
+| 0:40 – 0:45 | Wrap-Up & Action Items - Note any GitHub Issues or Discussions to follow up on, shout out upcoming talks or workshops champions are leading, and confirm next month's date.|

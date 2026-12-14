@@ -13,6 +13,7 @@ header-includes: >
 [<i class="bi bi-person-up"></i> Intermediate User](intermediate-user.qmd){.fims-pill}
 [<i class="bi bi-code-square"></i> Contributor](contributor.qmd){.fims-pill}
 [<i class="bi bi-file-bar-graph"></i> Decision Maker](decision-maker.qmd){.fims-pill}
+[<i class="bi bi-megaphone"></i> Champion](champion.qmd){.fims-pill}
 :::
 
 ::: {.fims-onboarding-header}

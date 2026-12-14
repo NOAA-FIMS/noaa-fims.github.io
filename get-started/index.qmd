@@ -75,5 +75,21 @@ Learn how to interpret FIMS outputs and use them to inform decision making.
 :::
 
 :::
+
+::: {.fims-card .position-relative}
+::: {.fims-card-icon .bi .bi-megaphone}
+:::
+### I want to be a champion
+Advocate for FIMS, build community, and help others learn and adopt the software.
+
+* <i class="bi bi-check-circle-fill fims-text-success"></i> What is a FIMS Champion?
+* <i class="bi bi-check-circle-fill fims-text-success"></i> Expectations and resources
+* <i class="bi bi-check-circle-fill fims-text-success"></i> Sign-up to be a champion!
+
+::: {.fims-card-footer}
+[Start Champion Path <i class="bi bi-arrow-right"></i>](champion.qmd){.fims-btn-full .stretched-link}
+:::
+
+:::
 :::
 :::

@@ -1,0 +1,130 @@
+---
+title: "Become a FIMS Champion"
+page-layout: full
+header-includes: >
+  <link rel="stylesheet" href="../assets/community.css">
+  <link rel="stylesheet" href="../assets/pathways.css">
+  <script src="../assets/pathways.js" defer></script>
+---
+
+::: {.fims-onboarding-container}
+
+::: {.fims-pathway-pills}
+[<i class="bi bi-person-plus"></i> New User](new-user.qmd){.fims-pill}
+[<i class="bi bi-person-up"></i> Intermediate User](intermediate-user.qmd){.fims-pill}
+[<i class="bi bi-code-square"></i> Contributor](contributor.qmd){.fims-pill}
+[<i class="bi bi-file-bar-graph"></i> Decision Maker](decision-maker.qmd){.fims-pill}
+[<i class="bi bi-megaphone"></i> Champion](champion.qmd){.fims-pill .is-active}
+:::
+
+::: {.fims-onboarding-header}
+## Welcome!
+<p>Help your team, science center, or lab explore FIMS and shape the future of fisheries modeling.</p>
+<h3><i class="bi bi-megaphone"></i> Champion Pathway</h3>
+:::
+
+::: {.fims-timeline}
+
+::: {.fims-step .fims-timeline-item}
+::: {.fims-step-number}
+<i class="bi bi-geo-alt-fill"></i>
+:::
+::: {.fims-step-content}
+<h4>What is a FIMS Champion?</h4>
+<p>A <strong>FIMS Champion</strong> is a community member who bridges the gap between the FIMS development team and the broader fisheries science community. <strong>You do not need to be a FIMS expert to be a champion!</strong> You just need to be curious about modernizing stock assessment workflows and willing to share what you learn with your colleagues.</p>
+
+[<i class="bi bi-info-circle"></i> Learn more about our mission](/about/index.html){.fims-btn-small .fims-task-btn}
+:::
+:::
+
+::: {.fims-step .fims-timeline-item}
+::: {.fims-step-number}
+<i class="bi bi-geo-alt-fill"></i>
+:::
+::: {.fims-step-content}
+<h4>Ways to Participate</h4>
+<p>Champions choose the activities that best fit their role, interests, and schedule. You can focus on one track or mix and match:</p>
+<ul>
+  <li><strong>Local Helper:</strong> Be a friendly point of contact at your Science Center, lab, or council. Help colleagues install FIMS, run their first example model, or point them to the right documentation.</li>
+  <li><strong>Tester & Translator:</strong> Try FIMS on a real, simulated, or benchmark dataset. Translate your findings into GitHub Discussions or Issues.</li>
+  <li><strong>Educator & Storyteller:</strong> Share how you are using FIMS through a 10-minute demo, a blog post, a conference talk, or local study group.</li>
+</ul>
+
+[<i class="bi bi-chat-text"></i> Join the FIMS Discussion Board](https://github.com/NOAA-FIMS/FIMS/discussions){.fims-btn-small .fims-task-btn target="_blank"}
+:::
+:::
+
+
+::: {.fims-step .fims-timeline-item}
+::: {.fims-step-number}
+<i class="bi bi-geo-alt-fill"></i>
+:::
+::: {.fims-step-content}
+<h4>Time Commitment & Support</h4>
+<p>We expect a commitment of about <strong>1–2 hours per month</strong> (flexible around assessment cycles). In return, we support you with:</p>
+<ul>
+  <li><strong>Starter Kit:</strong> Ready-to-use slide decks, demo scripts, and talking points (TBD - will be available after v1.0 is released).</li>
+  <li><strong>Direct Access:</strong> Monthly Champions coworking / office hours with the core FIMS team (TBD - will begin after v1.0 is released).</li>
+  <li><strong>Recognition:</strong> Public credit on the FIMS website and blog for your talks, tutorials, and testing.</li>
+</ul>
+:::
+:::
+
+::: {.fims-step .fims-timeline-item}
+::: {.fims-step-number}
+<i class="bi bi-geo-alt-fill"></i>
+:::
+::: {.fims-step-content}
+<h4>Getting Supervisor Approval</h4>
+<p>If you need to justify spending a few hours a month on FIMS, feel free to adapt this message:</p>
+<blockquote class="blockquote fims-bg-light p-3 rounded">
+<em>"I’d like to spend 1–2 hours per month as a FIMS Champion. FIMS is NOAA Fisheries' next-generation, open-source stock assessment framework. Participating gives our team early hands-on familiarity with the system, direct input into features we need, and shared training materials we can use locally—supporting agency goals for reproducible, modernized stock assessments."</em>
+</blockquote>
+:::
+:::
+
+::: {.fims-step .fims-timeline-item .is-last}
+::: {.fims-step-number}
+<i class="bi bi-geo-alt-fill"></i>
+:::
+::: {.fims-step-content}
+<h4>Ready to Raise Your Hand?</h4>
+<p>Fill out our 2-minute interest form and a member of the FIMS team will follow up to welcome you and share helpful resources.</p>
+
+[<i class="bi bi-pencil-square"></i> Sign Up to Be a FIMS Champion](https://docs.google.com/forms/d/e/1FAIpQLSelf17XK20kOxsc7wKDD2r6YdZU7o85kWhTLWsuDZVOJKFp7w/viewform?usp=header){.fims-btn-small .fims-task-btn target="_blank"}
+:::
+:::
+
+:::
+
+::: {.fims-kb-header}
+<h3>Additional Resources & Links</h3>
+:::
+
+::: {.fims-horizontal-scroll}
+
+::: {.fims-card .position-relative}
+
+<a href="/about/calendar.html" class="stretched-link"></a>
+
+::: {.fims-card-icon .bi .bi-calendar-event}
+:::
+
+<h4>FIMS Calendar</h4>
+<p>Find upcoming Champions office hours and community events.</p>
+:::
+
+::: {.fims-card .position-relative}
+
+<a href="https://github.com/NOAA-FIMS/FIMS/discussions" target="_blank" class="stretched-link"></a>
+
+::: {.fims-card-icon .bi .bi-github}
+:::
+
+<h4>GitHub Discussions</h4>
+<p>Ask questions, report issues, and connect with other champions.</p>
+:::
+
+:::
+
+:::
