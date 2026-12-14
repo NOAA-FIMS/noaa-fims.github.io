@@ -49,7 +49,7 @@ Rick walked through the history and transition timeline for SS3 as we look towar
 
 ### 🚀 FIMS v1.0 Overview Presentation
 
-Kelli Johnson then showcased what is landing in FIMS v1.0 how the modular framework works under the hood, and where the project is headed in 2027 and beyond.
+Kelli Johnson then showcased what is landing in FIMS v1.0, how the modular framework works under the hood, and where the project is headed in 2027 and beyond.
 
 ```{=html}
 <div class="ratio ratio-16x9 my-3" style="min-height: 480px;">
