@@ -39,7 +39,7 @@ The feature set of some of the currently available assessment platforms have gro
 
 ### When will FIMS be ready to transition to?
 
-FIMS will have many of the features stock assessment analysts expect in a beta format sometime in 2025. We expect a fully tested and documented stable release to be available in 2026. This includes implementation of fitting to length-composition data, random effects, Bayesian estimation, and SPR-based reference points in 2026.
+FIMS will have many of the features stock assessment analysts expect in a beta format sometime in 2025. We expect a fully tested and documented stable release to be available in 2027. This includes implementation of fitting to length-composition data, random effects, Bayesian estimation, and SPR-based reference points in 2027.
 
 ### I need a new model. Should I wait for FIMS or use WHAM?
 
@@ -47,7 +47,7 @@ WHAM is likely to have a fuller complement of features available sooner than FIM
 
 ### When will FIMS trainings be offered?
 
-We will be offering FIMS trainings in 2027. These initial trainings offered in 2025 will be targeted at early adopters who are willing to debug and file issues when they encounter them. This will allow for the incorporation of user feedback in the code base during 2025–2026 development and release of the first stable version in 2026. In 2026, training will be offered at different levels from novice to expert users, including students.
+We will be offering FIMS trainings in 2027. These initial trainings offered in 2027 will be targeted at early adopters who are willing to debug and file issues when they encounter them. This will allow for the incorporation of user feedback in the code base during 2025–2027 development and release of the first stable version in 2027. In 2027, training will be offered at different levels from novice to expert users, including students.
 
 ### How can I prepare for the transition to FIMS?
 
@@ -65,7 +65,7 @@ ASAP is currently transitioning to WHAM in the Northeast Region. A research trac
 
 ### Will there be translators from current platforms to FIMS?
 
-For model settings, we recommend using the default model configuration function that will be built into FIMS as a starting point. Then, customizing the model can be done in R as it would not be efficient to programmatically translate the model configurations, e.g., SS3 control file, given the large number of options for settings that will not be provided for FIMS. An R function is currently available to translate SS3 data inputs to the dataframe needed to run a FIMS model, and this data translator will be improved in the next few years as the range of data types used by FIMS is expanded.
+For model settings, we recommend using the default model configuration function that will be built into FIMS as a starting point. Then, customizing the model can be done in R as it would not be efficient to programmatically translate the model configurations, e.g., SS3 control file, given the large number of options for settings that will not be provided for FIMS. An R function is currently available to translate SS3 data inputs to the dataframe needed to run a FIMS model ([`ss3_data_to_fims`](https://r4ss.github.io/r4ss/reference/ss3_data_to_fims.html)), and this data translator will be improved in the next few years as the range of data types used by FIMS is expanded.
 
 All ASAP models will likely be converted to WHAM before transitioning to FIMS. There are currently no plans to create a translator from WHAM to FIMS but both packages use R objects to define their models. This might allow future translations of configuration objects to be relatively simple. However, it would likely not be worth the effort to maintain a translator until the input and output format of WHAM and/or FIMS are static.
 
