@@ -128,7 +128,7 @@ FIMS thrives on community feedback. As we count down to the v1.0 milestone, here
 | 💡 [FIMS GitHub Discussions](https://github.com/orgs/NOAA-FIMS/discussions) | Ask questions, request features, or report edge cases |
 
 
-Have a question or want to get involved in testing early models? Drop a note on [GitHub Discussions](https://github.com/NOAA-FIMS/FIMS/discussions), reach out via our [contact form](https://noaa-fims.github.io/about/contact.html) or email a member of the [FIMS Team](https://noaa-fims.github.io/about/contact.html).
+Have a question or want to get involved in testing early models? Drop a note on [GitHub Discussions](https://github.com/NOAA-FIMS/FIMS/discussions), reach out via our [contact form](https://noaa-fims.github.io/about/contact.html), or email a member of the [FIMS Team](https://noaa-fims.github.io/about/contact.html).
 
 <script src="https://giscus.app/client.js"
         data-repo="noaa-fims/FIMS"
