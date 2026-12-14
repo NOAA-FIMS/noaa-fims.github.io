@@ -91,6 +91,8 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="../assets/panelset-extras.css">
+<link rel="stylesheet" href="../assets/community.css">
+<link rel="stylesheet" href="../assets/pathways.css">
 <meta property="og:title" content="Transitioning to FIMS – FIMS">
 <meta property="og:description" content="News and updates from the Fisheries Integrated Modeling System project.">
 <meta property="og:site_name" content="FIMS">
@@ -320,8 +322,14 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#transitioning-from-ss3-to-fims" id="toc-transitioning-from-ss3-to-fims" class="nav-link active" data-scroll-target="#transitioning-from-ss3-to-fims">Transitioning from SS3 to FIMS</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -376,9 +384,93 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Placeholder content for transitioning to FIMS page. This page will include information about how to transition your model to FIMS, including resources, vignettes, the <a href="https://github.com/NOAA-FIMS/case-studies">case studies repository</a>, and support available to help with the transition.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Important Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This page is still in the works but the goal is for this page to have even more information about how to transition your model to FIMS, including resources, vignettes, the <a href="https://github.com/NOAA-FIMS/case-studies">case studies repository</a>, and support available to help with the transition.</p>
+<section id="help-us-make-this-page-better" class="level2">
+<h2 class="anchored" data-anchor-id="help-us-make-this-page-better">Help us make this page better!</h2>
+<p>If you have suggestions for how to improve this page to provide better materials for transitioning other models to FIMS, please <a href="https://github.com/NOAA-FIMS/noaa-fims.github.io/issues/new/choose">create an issue</a> or <a href="https://github.com/NOAA-FIMS/noaa-fims.github.io/compare">open a pull request</a>.</p>
+</section>
+</div>
+</div>
+<section id="transitioning-from-ss3-to-fims" class="level2">
+<h2 class="anchored" data-anchor-id="transitioning-from-ss3-to-fims">Transitioning from SS3 to FIMS</h2>
+<p>As SS3 moves into it’s sunsetting phase, we hope to provide materials to help ease the transition from SS3 to FIMS. The SS3 and FIMS teams hosted webinars on this transition in December of 2026 which you can see the powerpoints and notes from in <a href="../blog/ss3_to_fims_webinars.html">this blog post</a></p>
+<p>Moving a stock assessment model from SS3 to the FIMS involves mapping your existing data and parameterizations to the modular architecture of FIMS. To make this process as seamless as possible, the FIMS and <code>r4ss</code> development teams have created automated translation tools and comprehensive case studies.</p>
+<section id="the-transition-workflow" class="level3">
+<h3 class="anchored" data-anchor-id="the-transition-workflow">The Transition Workflow</h3>
+<p>The recommended workflow for transitioning your model from SS3 to FIMS follows four key steps. Click through the timeline below to learn more about each phase.</p>
+<div class="fims-onboarding-container mt-5">
+<div class="fims-timeline">
+<pre><code>&lt;div class="fims-timeline-item is-active"&gt;
+  &lt;div class="fims-step"&gt;
+    &lt;div class="fims-step-number"&gt;&lt;p&gt;1&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="fims-step-content"&gt;
+      &lt;h4&gt;Prepare your SS3 Model&lt;/h4&gt;
+      &lt;p&gt;Before transitioning, ensure your SS3 model runs successfully and is updated to the latest release of SS3. Familiarize yourself with the model's outputs and core parameterizations, as having a clean baseline is critical for comparing results in FIMS.&lt;/p&gt;
+      &lt;a href="https://github.com/nmfs-ost/ss3-source-code/releases/latest" class="fims-task-btn"&gt;&lt;i class="bi bi-github"&gt;&lt;/i&gt; Download the latest release of SS3&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class="fims-timeline-item"&gt;
+  &lt;div class="fims-step"&gt;
+    &lt;div class="fims-step-number"&gt;&lt;p&gt;2&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="fims-step-content"&gt;
+      &lt;h4&gt;Translate with r4ss&lt;/h4&gt;
+      &lt;p&gt;The &lt;code&gt;r4ss&lt;/code&gt; R package features an experimental &lt;code&gt;ss3_to_fims()&lt;/code&gt; tool designed to read your SS3 model files and automatically generate equivalent FIMS data configuration.&lt;/p&gt;
+      &lt;a href="https://r4ss.github.io/r4ss/reference/ss3_data_to_fims.html" class="fims-task-btn"&gt;&lt;i class="bi bi-github"&gt;&lt;/i&gt; View the &lt;code&gt;ss3_to_fims()&lt;/code&gt; function documentation&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class="fims-timeline-item"&gt;
+  &lt;div class="fims-step"&gt;
+    &lt;div class="fims-step-number"&gt;&lt;p&gt;3&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="fims-step-content"&gt;
+      &lt;h4&gt;Review FIMS Configuration&lt;/h4&gt;
+      &lt;p&gt;Inspect the generated FIMS data configuration. FIMS utilizes an object-oriented, modular architecture, which means the input data are structured differently than in SS3. &lt;/p&gt;
+      &lt;a href="https://noaa-fims.github.io/FIMS/articles/fims-input-data.html" class="fims-task-btn"&gt;&lt;i class="bi bi-box-arrow-up-right"&gt;&lt;/i&gt; Read FIMS Input Data Vignette&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class="fims-timeline-item"&gt;
+  &lt;div class="fims-step"&gt;
+    &lt;div class="fims-step-number"&gt;&lt;p&gt;4&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="fims-step-content"&gt;
+      &lt;h4&gt;Create your FIMS model&lt;/h4&gt;
+      &lt;p&gt;FIMS utilizes an object-oriented, modular architecture, which means components like population dynamics, recruitment, and fishing mortality are structured differently than in SS3. The FIMS intro vignette walks you through how to setup default parameters, but you may need to manually adjust certain advanced parameterizations.&lt;/p&gt;
+      &lt;a href="https://noaa-fims.github.io/FIMS/articles/fims-demo.html" class="fims-task-btn"&gt;&lt;i class="bi bi-box-arrow-up-right"&gt;&lt;/i&gt; Read FIMS Input Data Vignette&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class="fims-timeline-item is-last"&gt;
+  &lt;div class="fims-step"&gt;
+    &lt;div class="fims-step-number"&gt;&lt;p&gt;5&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="fims-step-content"&gt;
+      &lt;h4&gt;Run, Compare, and Validate&lt;/h4&gt;
+      &lt;p&gt;Execute the model in FIMS using the translated configuration. Compare the likelihoods, parameter estimates, and derived quantities with your SS3 results. We recommend using the FIMS Case Studies as a benchmark for validation.&lt;/p&gt;
+      &lt;a href="https://github.com/NOAA-FIMS/case-studies" class="fims-task-btn"&gt;&lt;i class="bi bi-graph-up"&gt;&lt;/i&gt; Explore Case Studies&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+</div>
+</div>
+<script src="../assets/pathways.js"></script>
 
 
+</section>
+</section>
 
 </main> <!-- /main -->
 <script>
