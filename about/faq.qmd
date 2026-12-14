@@ -65,7 +65,9 @@ ASAP is currently transitioning to WHAM in the Northeast Region. A research trac
 
 ### Will there be translators from current platforms to FIMS?
 
-For model settings, we recommend using the default model configuration function that will be built into FIMS as a starting point. Then, customizing the model can be done in R as it would not be efficient to programmatically translate the model configurations, e.g., SS3 control file, given the large number of options for settings that will not be provided for FIMS. An R function is currently available to translate SS3 data inputs to the dataframe needed to run a FIMS model ([`ss3_data_to_fims`](https://r4ss.github.io/r4ss/reference/ss3_data_to_fims.html)), and this data translator will be improved in the next few years as the range of data types used by FIMS is expanded.
+We are focused on helping scientists convert their data from other frameworks to FIMS rather than their model settings. For setting up your model, once your data is converted, you can pass your data object to (`FIMS::setup_default_parameters()`)[https://noaa-fims.github.io/FIMS/reference/setup_default_parameters.html] to create table of parameters. The parameters can then be customized using standard R functions.
+
+An R function is currently available in {r4ss} to translate SS3 data inputs to the data frame needed to run a FIMS model ([`ss3_data_to_fims`](https://r4ss.github.io/r4ss/reference/ss3_data_to_fims.html)). This function will continue to be improved upon as the range of data types used by FIMS is expanded.
 
 All ASAP models will likely be converted to WHAM before transitioning to FIMS. There are currently no plans to create a translator from WHAM to FIMS but both packages use R objects to define their models. This might allow future translations of configuration objects to be relatively simple. However, it would likely not be worth the effort to maintain a translator until the input and output format of WHAM and/or FIMS are static.
 
