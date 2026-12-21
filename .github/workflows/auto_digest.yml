@@ -2,14 +2,19 @@ name: FIMS community digest
 
 on:
   workflow_dispatch:
-  push:
-  # Enable after reviewing a manual trial:
+    inputs:
+      month:
+        description: "Reporting month (YYYY-MM); blank uses the previous complete month"
+        type: string
+      send_date:
+        description: "Planned send date in ET (YYYY-MM-DD); blank uses today"
+        type: string
+  # Enable after an editor accepts the dry run in Brevo.
   # schedule:
-  #   - cron: "0 14 * * 1"
+  #   - cron: "17 14 2 * *"
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: fims-community-digest
@@ -22,48 +27,35 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-
-      - name: Gather evidence and draft community stories
-        id: collect
-        uses: actions/github-script@v7
-        env:
-          DIGEST_REPOSITORIES: NOAA-FIMS/FIMS,NOAA-FIMS/noaa-fims.github.io,NOAA-FIMS/case-studies,NOAA-FIMS/ecosystemom
         with:
-          github-token: ${{ secrets.DIGEST_READ_TOKEN }}
-          script: |
-            const draft = require("./.github/community-digest.cjs");
-            await draft({ github, core });
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: .github/package-lock.json
+
+      - run: npm ci --prefix .github --ignore-scripts
+      - run: npm test --prefix .github
+
+      - name: Gather evidence and draft the issue
+        env:
+          GH_TOKEN: ${{ secrets.DIGEST_READ_TOKEN }}
+          DIGEST_MONTH: ${{ inputs.month }}
+          DIGEST_SEND_DATE: ${{ inputs.send_date }}
+        run: |
+          node .github/community-digest.cjs collect --month "$DIGEST_MONTH" --send-date "$DIGEST_SEND_DATE"
+
+      - name: Read reporting month
+        id: report
+        if: ${{ !cancelled() && hashFiles('digest-output/review.json') != '' }}
+        run: |
+          node -p '"month=" + require("./digest-output/review.json").month' >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.report.outputs.month != '' }}
         with:
-          name: digest-evidence-${{ steps.collect.outputs.date }}
-          path: digest-evidence/activity.json
+          name: around-fims-${{ steps.report.outputs.month }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: digest-output/
+          if-no-files-found: error
           retention-days: 30
-
-      - uses: peter-evans/create-pull-request@v7
-        with:
-          token: ${{ github.token }}
-          branch: automation/community-digest-${{ steps.collect.outputs.date }}
-          add-paths: |
-            blog/community-digest-${{ steps.collect.outputs.date }}.qmd
-            .github/digest-memory.json
-          draft: true
-          title: "Community digest draft: ${{ steps.collect.outputs.date }}"
-          commit-message: |
-            Draft FIMS community digest
-
-            Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
-          body: |
-            Evidence-based editorial draft; no automatic publication.
-
-            - Verify credit, outcomes, and every proposed invitation.
-            - Add why each story matters; do not infer consensus or invent quotes.
-            - Confirm permission for profiles, quotes, and submitted stories.
-            - Check evidence and retrieval warnings in the workflow artifact.
-            - Keep only useful sections; do not fill quiet weeks with invented news.
-            - Reconcile .github/digest-memory.json with the stories retained.
-            - Preview the post; remove draft: true only when ready.
-
-            Memory advances only when this PR is merged, not when generated.
-            Merge digest PRs in date order. Memory tracks reviewed selections,
-            not proof of publication. GITHUB_TOKEN PRs may not trigger previews.

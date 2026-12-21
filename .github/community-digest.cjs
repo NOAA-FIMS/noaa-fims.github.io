@@ -1,582 +1,534 @@
-const fs = require("node:fs");
-const crypto = require("node:crypto");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { parseArgs } = require("node:util");
+const MarkdownIt = require("markdown-it");
+const ical = require("node-ical");
 
-module.exports = async ({ github, core }) => {
-  const end = new Date();
-  const since = new Date(end.getTime() - 7 * 86400000).toISOString();
-  const until = end.toISOString();
-  const date = until.slice(0, 10);
-  const repos = process.env.DIGEST_REPOSITORIES.split(",").map(s => s.trim());
+const zone = "America/New_York";
+const owner = "NOAA-FIMS";
+const repo = "FIMS";
+const calendarPage = "https://noaa-fims.github.io/about/calendar.html";
+const calendarFeed = "https://calendar.google.com/calendar/ical/c_6eluv1h8o830k7vt8ctcs6ghto%40group.calendar.google.com/public/basic.ics";
+const sections = [
+  "From the FIMS community", "Where your input would help", "What's changed in FIMS",
+  "Conversations worth following", "Community corner", "Coming up",
+];
+const md = new MarkdownIt({ html: false, linkify: false });
+const inWindow = (value, { start, end }) => value && Date.parse(value) >= +start && Date.parse(value) < +end;
+const escape = value => String(value).replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const markdownText = value => String(value).replace(/[!"#$%&'()*+,\-.\/:;<=>?@[\\\]^_`{|}~]/g, "\\$&");
+const dateOnly = date => new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 
-  const memoryPath = ".github/digest-memory.json";
-  const memory = fs.existsSync(memoryPath)
-    ? JSON.parse(fs.readFileSync(memoryPath, "utf8"))
-    : { stories: {}, spotlights: {}, contributors: {} };
-  memory.contributors ||= {};
+function localDate(date = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(date).map(({ type, value }) => [type, value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
 
-  const notes = new Set();
-  const stories = [];
+function day(value) {
+  const date = new Date(`${value}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(+date) ||
+      date.toISOString().slice(0, 10) !== value) {
+    throw new Error(`Invalid calendar date: ${value}`);
+  }
+  return date;
+}
 
-  const human = a =>
-    a?.__typename === "User" && !a.login.endsWith("[bot]");
+function localMidnight(value) {
+  const utc = +day(value);
+  const offset = new Intl.DateTimeFormat("en-US", {
+    timeZone: zone, hour: "numeric", timeZoneName: "longOffset",
+  }).formatToParts(new Date(utc)).find(part => part.type === "timeZoneName").value;
+  const start = new Date(`${value}T00:00:00${offset.slice(3)}`);
+  if (!Number.isFinite(+start)) throw new Error(`Could not resolve ${zone} midnight`);
+  return start;
+}
 
-  const recent = t =>
-    Date.parse(t) >= Date.parse(since) && Date.parse(t) < end.getTime();
+function windows(month, sendDate, now = new Date()) {
+  const today = localDate(now);
+  const previous = day(`${today.slice(0, 7)}-01`);
+  previous.setUTCMonth(previous.getUTCMonth() - 1);
+  month ||= previous.toISOString().slice(0, 7);
+  if (month >= today.slice(0, 7)) throw new Error("Reporting month must be a complete past month.");
+  const next = day(`${month}-01`);
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  const tomorrow = day(sendDate || today);
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 30);
+  return {
+    month,
+    github: { start: localMidnight(`${month}-01`), end: localMidnight(next.toISOString().slice(0, 10)) },
+    calendar: {
+      start: localMidnight(sendDate || today),
+      end: localMidnight(tomorrow.toISOString().slice(0, 10)),
+    },
+  };
+}
 
-  const text = s => String(s)
-    .replace(/[\r\n]+/g, " ")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/[[\]*`]/g, "\\$&");
-
-  const author = "author { __typename login }";
-  const page = "pageInfo { hasPreviousPage }";
-  const commentFields = `id url createdAt ${author}`;
-
-  const labels = `
-    labels(first:100) {
-      nodes { name }
-      pageInfo { hasNextPage }
-    }
-  `;
-
-  const comments = `
-    comments(last:100) {
-      nodes { ${commentFields} }
-      ${page}
-    }
-  `;
-
-  const issueFields = `
-    id title url updatedAt createdAt
-    ${author} ${labels} ${comments}
-  `;
-
-  const query = `
-    query($ids:[ID!]!) {
-      nodes(ids:$ids) {
-        ... on Issue {
-          ${issueFields}
-          issueState: state
-        }
-        ... on PullRequest {
-          ${issueFields}
-          prState: state
-          headRefName
-          mergedAt
-          reviews(last:100) {
-            nodes { id url submittedAt state ${author} }
-            ${page}
-          }
-          closingIssuesReferences(first:20) {
-            nodes {
-              url
-              repository { nameWithOwner isPrivate }
-            }
-            pageInfo { hasNextPage }
-          }
-        }
-        ... on Discussion {
-          id title url updatedAt createdAt closed
-          ${author} ${labels}
-          discussionComments: comments(last:100) {
-            nodes {
-              ${commentFields}
-              replies(last:100) {
-                nodes { ${commentFields} }
-                ${page}
-              }
-            }
-            ${page}
-          }
-        }
-      }
-    }
-  `;
-
-  for (const fullName of repos) {
-    const [owner, repo] = fullName.split("/");
-
-    const { data: metadata } = await github.rest.repos.get({
-      owner, repo,
-    });
-
-    if (metadata.private) {
-      throw new Error(`Private repository refused: ${fullName}`);
-    }
-
-    const { data: items } = await github.rest.issues.listForRepo({
-      owner,
-      repo,
-      state: "all",
-      since,
-      sort: "updated",
-      direction: "desc",
-      per_page: 100,
-    });
-
-    if (items.length === 100) {
-      notes.add(`${fullName}: issue/PR retrieval capped at 100.`);
-    }
-
-    const ids = items
-      .filter(i => recent(i.updated_at))
-      .map(i => i.node_id);
-
-    if (metadata.has_discussions) {
-      const result = await github.graphql(`
-        query($owner:String!, $repo:String!) {
-          repository(owner:$owner, name:$repo) {
-            discussions(
-              first:100,
-              orderBy:{field:UPDATED_AT, direction:DESC}
-            ) {
-              nodes { id updatedAt }
-              pageInfo { hasNextPage }
-            }
-          }
-        }
-      `, { owner, repo });
-
-      const discussions = result.repository.discussions;
-      const recentDiscussions = discussions.nodes.filter(d => recent(d.updatedAt));
-
-      // Only note capping if the last retrieved node is still within the recent window
-      if (discussions.pageInfo.hasNextPage && discussions.nodes.length && recent(discussions.nodes.at(-1).updatedAt)) {
-        notes.add(`${fullName}: discussion retrieval capped at 100.`);
-      }
-
-      ids.push(...recentDiscussions.map(d => d.id));
-    }
-
-    for (let offset = 0; offset < ids.length; offset += 10) {
-      const result = await github.graphql(query, {
-        ids: ids.slice(offset, offset + 10),
-      });
-
-      for (const n of result.nodes) {
-        if (!n) throw new Error("A requested source could not be read.");
-
-        const discussion = Object.hasOwn(n, "closed");
-        const pr = Object.hasOwn(n, "mergedAt");
-
-        // Avoid reporting editorial activity on the digest itself.
-        if (pr && n.headRefName?.startsWith("automation/community-digest-")) {
-          continue;
-        }
-
-        const thread = discussion ? n.discussionComments : n.comments;
-        const events = [];
-        let incomplete = thread.pageInfo.hasPreviousPage;
-
-        if (n.labels.pageInfo.hasNextPage) {
-          notes.add(`${n.url}: labels truncated.`);
-        }
-
-        for (const c of thread.nodes) {
-          events.push({ ...c, kind: "comment" });
-
-          if (c.replies) {
-            incomplete ||= c.replies.pageInfo.hasPreviousPage;
-            events.push(...c.replies.nodes.map(r => ({
-              ...r, kind: "reply",
-            })));
-          }
-        }
-
-        if (pr) {
-          incomplete ||= n.reviews.pageInfo.hasPreviousPage;
-
-          events.push(...n.reviews.nodes
-            .filter(r => r.state !== "PENDING")
-            .map(r => ({
-              ...r,
-              createdAt: r.submittedAt,
-              kind: "review",
-            })));
-
-          if (n.closingIssuesReferences.pageInfo.hasNextPage) {
-            notes.add(`${n.url}: linked issues truncated.`);
-          }
-        }
-
-        if (incomplete) {
-          notes.add(
-            `${n.url}: conversation history truncated; counts are lower bounds.`
-          );
-        }
-
-        const allHuman = events.filter(e => human(e.author));
-        const activity = allHuman.filter(e => recent(e.createdAt));
-        const people = [...new Set(
-          activity.map(e => e.author.login)
-        )].sort();
-
-        const status = n.mergedAt
-          ? "merged"
-          : discussion
-            ? (n.closed ? "closed" : "open")
-            : (pr ? n.prState : n.issueState).toLowerCase();
-
-        const fingerprint = crypto.createHash("sha256")
-          .update(JSON.stringify([
-            status,
-            n.mergedAt,
-            n.title,
-            n.labels.nodes.map(l => l.name).sort(),
-            allHuman
-              .map(e => [e.id, e.createdAt])
-              .sort((a, b) => a[0].localeCompare(b[0])),
-          ]))
-          .digest("hex");
-
-        const linked = pr
-          ? n.closingIssuesReferences.nodes
-            .filter(i =>
-              !i.repository.isPrivate &&
-              repos.includes(i.repository.nameWithOwner))
-            .map(i => i.url)
-          : [];
-
-        stories.push({
-          url: n.url,
-          title: n.title,
-          repository: fullName,
-          author: human(n.author) ? n.author.login : null,
-          kind: discussion ? "discussion" : pr ? "PR" : "issue",
-          status,
-          createdAt: n.createdAt,
-          mergedAt: n.mergedAt,
-          labels: n.labels.nodes.map(l => l.name),
-          linked,
-          activity,
-          people,
-          fingerprint,
-          incomplete,
-          waiting:
-            status === "open" &&
-            !incomplete &&
-            human(n.author) &&
-            !allHuman.some(e => e.author.login !== n.author.login),
-        });
-      }
-    }
-
-    const { data: releases } = await github.rest.repos.listReleases({
-      owner, repo, per_page: 100,
-    });
-
-    if (releases.length === 100) {
-      notes.add(`${fullName}: release retrieval capped at 100.`);
-    }
-
-    for (const r of releases.filter(r =>
-      !r.draft && recent(r.published_at))) {
-      stories.push({
-        url: r.html_url,
-        title: r.name || r.tag_name,
-        repository: fullName,
-        author: r.author?.type === "User" ? r.author.login : null,
-        kind: "release",
-        status: r.prerelease ? "prerelease" : "released",
-        createdAt: r.published_at,
-        publishedAt: r.published_at,
-        labels: [],
-        linked: [],
-        activity: [],
-        people: [],
-        waiting: false,
-        fingerprint: crypto.createHash("sha256")
-          .update(JSON.stringify([
-            r.id, r.tag_name, r.name, r.published_at, r.prerelease,
-          ]))
-          .digest("hex"),
-      });
+function calendarEvents(body, window) {
+  if (!/^BEGIN:VCALENDAR\r?$/m.test(body) || !/^END:VCALENDAR\r?$/m.test(body)) {
+    throw new Error("Expected a complete iCalendar feed.");
+  }
+  const allowed = new Set(["FIMS Code Club"]);
+  const events = new Map();
+  for (const event of Object.values(ical.sync.parseICS(body))) {
+    if (event.type !== "VEVENT" || !event.start || event.status === "CANCELLED" ||
+        ["PRIVATE", "CONFIDENTIAL"].includes(event.class) ||
+        (!allowed.has(event.summary) && !Object.values(event.recurrences || {}).some(
+          occurrence => allowed.has(occurrence.summary)))) continue;
+    for (const occurrence of ical.expandRecurringEvent(event, {
+      from: new Date(+window.start - 86400000), to: new Date(+window.end + 86400000), expandOngoing: true,
+    })) {
+      const source = occurrence.event;
+      if (!allowed.has(occurrence.summary) || source?.status === "CANCELLED" ||
+          ["PRIVATE", "CONFIDENTIAL"].includes(source?.class)) continue;
+      const allDay = occurrence.isFullDay;
+      const start = allDay ? dateOnly(occurrence.start) : occurrence.start;
+      const end = occurrence.end ? (allDay ? dateOnly(occurrence.end) : occurrence.end) : start;
+      const startDate = allDay ? start.toISOString().slice(0, 10) : localDate(start);
+      const endDate = allDay ? end.toISOString().slice(0, 10) : localDate(end);
+      const within = allDay
+        ? startDate < localDate(window.end) &&
+          (startDate >= localDate(window.start) || endDate > localDate(window.start))
+        : +start < +window.end && (+start >= +window.start || +end > +window.start);
+      if (within) events.set(`${occurrence.summary}:${start.toISOString()}`, { title: occurrence.summary, start, allDay });
     }
   }
+  return [...events.values()].sort((a, b) => a.start - b.start);
+}
 
-  const lines = [
-    "---",
-    `title: "Around FIMS - ${date}"`,
-    `date: ${date}`,
-    "categories: [community-digest]",
-    "draft: true",
-    "---",
-    "",
-    `Reporting window: ${since} to ${until} (UTC).`,
-    "",
-    "::: {.callout-warning}",
-    "Editorial draft. Verify credit and add context before publication.",
-    "No quotes, consensus, contributor profiles, or release availability are inferred.",
-    ":::",
-    "",
-  ];
+async function fetchCalendar(window) {
+  const response = await fetch(calendarFeed, { signal: AbortSignal.timeout(15000), redirect: "error" });
+  if (!response.ok) throw new Error(`Calendar HTTP ${response.status}`);
+  const text = await response.text();
+  if (text.length > 10_000_000) throw new Error("Calendar feed exceeds the size limit.");
+  return calendarEvents(text, window);
+}
 
-  const selected = new Set();
+function sourceUrl(value) {
+  const url = new URL(value);
+  const pathname = url.pathname.toLowerCase();
+  const repositoryLink = pathname.startsWith(`/${owner.toLowerCase()}/${repo.toLowerCase()}/`);
+  const discussionLink = /^\/orgs\/noaa-fims\/discussions\/\d+$/.test(pathname);
+  if (url.origin !== "https://github.com" || url.username || url.password ||
+      !(repositoryLink || discussionLink) || /[()<>]/.test(value)) {
+    throw new Error("Unexpected FIMS source link.");
+  }
+  return url.href;
+}
 
-  const recentSpotlight = s => Boolean(
-    s.author &&
-    memory.spotlights[s.author] &&
-    end - new Date(memory.spotlights[s.author]) < 28 * 86400000
-  );
+function excerpt(body) {
+  const paragraph = String(body || "").replace(/<!--[\s\S]*?(?:-->|$)/g, "")
+    .replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^[ \t]*\1[ \t]*$|(?![\s\S]))/gm, "")
+    .split(/\r?\n/).map(line => line.trim())
+    .filter(line => line.length >= 30 && !/^([>#`~]|[-*] \[)/.test(line) &&
+      !/https?:|@|[<>]|(?:password|credential|token|secret|private key)/i.test(line))
+    .map(line => line.replace(/^[-*]\s+/, "").replace(/[*`]/g, ""))
+    .find(Boolean) || "";
+  if (paragraph.length <= 280) return paragraph;
+  const sentences = [];
+  let length = 0;
+  for (const { segment } of new Intl.Segmenter("en", { granularity: "sentence" }).segment(paragraph)) {
+    if (length + segment.length > 280) break;
+    sentences.push(segment);
+    length += segment.length;
+  }
+  return sentences.join("").trim() || `${paragraph.slice(0, 279).replace(/\s+\S*$/, "").trimEnd()}…`;
+}
 
-  const rank = (a, b) =>
-    Number(recentSpotlight(a)) - Number(recentSpotlight(b)) ||
-    b.people.length - a.people.length ||
-    a.url.localeCompare(b.url);
+const bots = /(?:\[bot\]|^dependabot$|^renovate$)/i;
+const maintenance = /^(?:bump |chore(?:\(|:)|ci(?:\(|:)|merge branch|refactor\((?:cspell|ci|build)\))/i;
+const help = new Set(["help wanted", "good first issue", "needs-testing", "needs-feedback"]);
+const topic = new Set(["status: needs discussion", "digest-feature"]);
+const labelNames = item => (item.labels || []).map(label => label.name?.toLowerCase());
+const signal = item => /breaking|migration|model|workflow|estimat|performance|user|accuracy/i.test(item.title) ? 2 : 0;
+const rank = (a, b) => b.score - a.score || a.url.localeCompare(b.url);
 
-  const changed = s =>
-    memory.stories[s.url]?.fingerprint !== s.fingerprint;
-
-  const feature = (
-    heading, candidates, invitation, limit = 2, recognition = false
-  ) => {
-    const picks = candidates
-      .filter(s => !selected.has(s.url))
-      .sort(rank)
-      .slice(0, limit);
-
-    if (!picks.length) {
-      return;
-    }
-
-    lines.push(`## ${heading}`, "");
-
-    for (const s of picks) {
-      selected.add(s.url);
-
-      lines.push(
-        `### ${text(s.title)}`,
-        "",
-        `**Source:** [${text(s.repository)} ${s.kind}](${s.url}) — ${s.status}.`,
-        ""
-      );
-
-      if (s.author) {
-        lines.push(
-          `${s.kind === "release" ? "Published" : "Opened"} by **${text(s.author)}**.`,
-          ""
-        );
-      }
-
-      if (s.kind !== "release") {
-        if (s.activity.length === 0) {
-          lines.push(
-            "No responses yet during this window.",
-            ""
-          );
-        } else {
-          lines.push(
-            `During this window: ${s.activity.length}${s.incomplete ? "+" : ""} human comments, replies, or review submissions; ` +
-            `${s.people.length}${s.incomplete ? "+" : ""} distinct participants.`,
-            ""
-          );
-        }
-      }
-
-      if (s.people.length) {
-        lines.push(
-          `Participants: ${s.people.map(text).join(", ")}.`, ""
-        );
-      }
-
-      if (s.linked.length) {
-        lines.push(
-          `Linked issues: ${s.linked
-            .map(u => {
-              const m = u.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(issues|pull)\/(\d+)$/);
-              const label = m ? `${m[2]}#${m[4]}` : u;
-              return `[${text(label)}](${u})`;
-            })
-            .join(", ")}.`,
-          ""
-        );
-      }
-
-      const previous = memory.stories[s.url];
-
-      if (previous) {
-        lines.push(
-          `Previously selected on ${previous.lastFeatured}; state then: ${previous.status}.`,
-          "Recorded activity, state, title, or editorial labels changed; explain the substantive development.",
-          ""
-        );
-      }
-
-      lines.push(
-        "**Why it matters:** _Editor: connect the source to members' experience._",
-        "",
-        `**Join in:** ${invitation}`,
-        ""
-      );
-
-      memory.stories[s.url] = {
-        lastFeatured: date,
-        status: s.status,
-        fingerprint: s.fingerprint,
-      };
-
-      if (recognition && s.author) {
-        memory.spotlights[s.author] = date;
-      }
+async function collectGithub(octokit, window, warnings, notes = []) {
+  const args = { owner, repo };
+  const { data: meta } = await octokit.rest.repos.get(args);
+  if (meta.private) throw new Error("Refusing to collect a private repository.");
+  const since = window.start.toISOString();
+  const until = new Date(+window.end - 1).toISOString();
+  const queryRepo = `repo:${owner}/${repo}`;
+  const dates = `${since.slice(0, 10)}..${window.end.toISOString().slice(0, 10)}`;
+  const settled = async (label, run) => {
+    try { return await run(); }
+    catch (error) {
+      warnings.push(`${label} unavailable (${error.status ? `HTTP ${error.status}` : error.message}).`);
+      return [];
     }
   };
-
-  const eligible = stories.filter(s =>
-    changed(s) && (
-      s.activity.length ||
-      recent(s.createdAt) ||
-      recent(s.mergedAt) ||
-      s.labels.some(l =>
-        ["digest-feature", "digest-approved"].includes(l))
-    )
-  );
-
-  const regular = eligible.filter(s =>
-    !s.labels.includes("digest-approved"));
-
-  feature(
-    "The story continues",
-    regular.filter(s => memory.stories[s.url]),
-    "Read the latest exchange and check which question or testing need remains open."
-  );
-
-  feature(
-    "What we accomplished together",
-    regular.filter(s =>
-      !s.labels.includes("digest-feature") && (
-        (s.status === "merged" && recent(s.mergedAt)) ||
-        recent(s.publishedAt)
-      )),
-    "Check the source for usage and testing instructions; merged work is not necessarily released."
-  );
-
-  feature(
-    "Thanks for moving us forward",
-    regular.filter(s => s.labels.includes("digest-feature")),
-    "Editor: credit a specific, evidenced act of teaching, testing, documentation, or constructive review.",
-    2,
-    true
-  );
-
-  feature(
-    "A question looking for another voice",
-    regular.filter(s => s.waiting),
-    "If you have relevant experience, offer an example or a clarifying question in the source thread.",
-    1
-  );
-
-  feature(
-    "Your experience is needed",
-    regular.filter(s =>
-      s.status === "open" &&
-      s.labels.some(l => [
-        "help wanted",
-        "good first issue",
-        "needs-testing",
-        "needs-feedback",
-      ].includes(l))),
-    "Read the maintainer's request and scope before offering to test, document, or give feedback."
-  );
-
-  feature(
-    "From the community",
-    eligible.filter(s => s.labels.includes("digest-approved")),
-    "Editor: confirm the submitter's permission and retain their attribution.",
-    1
-  );
-
-  feature(
-    "A conversation worth joining",
-    regular.filter(s => s.status === "open" && s.people.length >= 2),
-    "Editor: identify the unresolved question and whose perspective would help.",
-    1
-  );
-
-  // Seed existing team / contributors from contact/contributors.qmd if contributors memory is empty
-  if (Object.keys(memory.contributors).length === 0 && fs.existsSync("contact/contributors.qmd")) {
-    const contribContent = fs.readFileSync("contact/contributors.qmd", "utf8");
-    const matches = contribContent.matchAll(/github\.com\/([a-zA-Z0-9_-]+)/g);
-    for (const m of matches) {
-      const handle = m[1];
-      if (!handle.endsWith("[bot]")) {
-        memory.contributors[handle] = "seeded";
+  async function pages(method, params, label, stop = () => false) {
+    const items = [];
+    let page = 0;
+    for await (const response of octokit.paginate.iterator(method, { per_page: 100, ...params })) {
+      items.push(...response.data);
+      if (stop(response.data) || !/rel="next"/.test(response.headers.link || "")) return items;
+      if (++page === 10) {
+        warnings.push(`${label} is truncated at ${items.length} items.`);
+        return items;
+      }
+    }
+    return items;
+  }
+  const [releases, pulls, activeIssues, helpIssues, commits, discussions] = await Promise.all([
+    settled("Releases", () => pages(octokit.rest.repos.listReleases, args, "Releases")),
+    settled("Merged PRs", async () => {
+      const matches = await pages(octokit.rest.search.issuesAndPullRequests, {
+        q: `${queryRepo} is:pr is:merged merged:${dates} base:${meta.default_branch}`,
+      }, "Merged PR search");
+      for (let index = 0; index < matches.length; index += 50) {
+        const batch = matches.slice(index, index + 50);
+        const { nodes } = await octokit.graphql(`query($ids: [ID!]!) {
+          nodes(ids: $ids) { ... on PullRequest {
+            number mergedAt mergeCommit { oid }
+            closingIssuesReferences(first: 20) { nodes { url } pageInfo { hasNextPage } }
+          } }
+        }`, { ids: batch.map(item => item.node_id) });
+        for (const [i, node] of nodes.entries()) {
+          if (!node?.mergedAt) throw new Error("Could not verify a merged pull request.");
+          Object.assign(batch[i], node);
+          if (node.closingIssuesReferences.pageInfo.hasNextPage) warnings.push(`PR #${node.number}: linked issues truncated.`);
+        }
+      }
+      return matches;
+    }),
+    settled("Issues", () => pages(octokit.rest.search.issuesAndPullRequests, {
+      q: `${queryRepo} is:issue updated:${dates}`, sort: "updated", order: "desc",
+    }, "Issue activity search")),
+    settled("Help requests", async () => {
+      const results = [];
+      for (const label of help) {
+        results.push(...await pages(octokit.rest.issues.listForRepo, {
+          ...args, labels: label, state: "open", sort: "updated", direction: "desc",
+        }, `Open issues labeled ${label}`));
+      }
+      return [...new Map(results.map(item => [item.id, item])).values()];
+    }),
+    settled("Commits", () => pages(octokit.rest.repos.listCommits, {
+      ...args, sha: meta.default_branch, since, until,
+    }, "Default-branch commits")),
+    settled("Discussions", async () => {
+      if (!meta.has_discussions) {
+        warnings.push("GitHub Discussions is disabled.");
+        return [];
+      }
+      const items = [];
+      let after = null;
+      for (let page = 0; page < 10; page++) {
+        const result = await octokit.graphql(`query($owner: String!, $repo: String!, $after: String) {
+          repository(owner: $owner, name: $repo) {
+            discussions(first: 50, after: $after, orderBy: {field: UPDATED_AT, direction: DESC}) {
+              pageInfo { hasNextPage endCursor }
+              nodes { number url title body updatedAt createdAt closed author { login }
+                labels(first: 25) { nodes { name } }
+                answer { body url createdAt updatedAt }
+              }
+            }
+          }
+        }`, { ...args, after });
+        const connection = result.repository.discussions;
+        items.push(...connection.nodes.filter(item => inWindow(item.updatedAt, window) || inWindow(item.createdAt, window)));
+        if (!connection.pageInfo.hasNextPage ||
+            Date.parse(connection.nodes.at(-1)?.updatedAt) < +window.start) return items;
+        after = connection.pageInfo.endCursor;
+      }
+      warnings.push("Discussion search is truncated at 500 items.");
+      return items;
+    }),
+  ]);
+  const candidates = { changes: [], conversations: [], invitations: [] };
+  const story = (item, url, fields = {}) => ({
+    title: item.title, url: sourceUrl(url), note: excerpt(item.body), score: signal(item), ...fields,
+  });
+  const covered = new Set();
+  const featuredReleases = releases.filter(r => !r.draft && inWindow(r.published_at, window))
+    .sort((a, b) => Number(a.prerelease) - Number(b.prerelease) || b.published_at.localeCompare(a.published_at))
+    .slice(0, 3);
+  for (const release of featuredReleases) {
+    const mentions = String(release.body || "").matchAll(/(?:github\.com\/NOAA-FIMS\/FIMS\/pull\/|#)(\d+)/gi);
+    for (const [, number] of mentions) covered.add(Number(number));
+    candidates.changes.push(story({ ...release, title: release.name || release.tag_name }, release.html_url, {
+      status: release.prerelease ? "Pre-release" : "Released", score: release.prerelease ? 10 : 20,
+    }));
+  }
+  const merged = pulls.filter(item => inWindow(item.mergedAt, window));
+  const released = releases.filter(item => !item.draft && item.published_at && +new Date(item.published_at) < +window.end);
+  if (released.length) {
+    const prNumbers = new Set(merged.map(item => item.number));
+    for (const release of released) {
+      for (const [, number] of String(release.body || "").matchAll(/(?:github\.com\/NOAA-FIMS\/FIMS\/pull\/|#)(\d+)/gi)) {
+        if (prNumbers.has(Number(number))) covered.add(Number(number));
       }
     }
   }
-
-  // Identify new participants appearing in featured stories for the first time
-  const featuredPeople = new Set();
-  for (const s of stories.filter(s => selected.has(s.url))) {
-    if (s.author) featuredPeople.add(s.author);
-    for (const p of s.people) featuredPeople.add(p);
+  const linkedIssues = new Set();
+  for (const item of merged) {
+    if (covered.has(item.number)) {
+      for (const linked of item.closingIssuesReferences.nodes) linkedIssues.add(linked.url);
+      continue;
+    }
+    if (bots.test(item.user?.login || "") || maintenance.test(item.title)) continue;
+    candidates.changes.push(story(item, item.html_url, {
+      status: "Merged; release not confirmed",
+      score: signal(item) + 4 + (labelNames(item).includes("digest-feature") ? 8 : 0),
+      links: item.closingIssuesReferences.nodes.map(linked => linked.url),
+    }));
   }
-  const firstTimers = [...featuredPeople]
-    .filter(p => !memory.contributors[p])
-    .sort();
+  const mergedShas = new Set(merged.map(item => item.mergeCommit?.oid));
+  const possibleCommits = commits.filter(item => !mergedShas.has(item.sha) &&
+    !maintenance.test(item.commit.message) && !bots.test(item.author?.login || "") &&
+    inWindow(item.commit.committer?.date, window));
+  possibleCommits.sort((a, b) => signal({ title: b.commit.message }) - signal({ title: a.commit.message }));
+  for (const item of possibleCommits.slice(0, 20)) {
+    if (candidates.changes.length >= 3) break;
+    const associated = await settled(`Commit ${item.sha.slice(0, 7)}`, async () => {
+      const { data } = await octokit.rest.repos.listPullRequestsAssociatedWithCommit({ ...args, commit_sha: item.sha });
+      return [data];
+    });
+    if (!associated.length || associated[0].length) continue;
+    const [title, ...body] = item.commit.message.split(/\r?\n/);
+    candidates.changes.push(story({ title, body: body.join("\n") }, item.html_url, {
+      status: "Landed on the default branch; release not confirmed",
+    }));
+  }
+  if (candidates.changes.length < 3 && possibleCommits.length > 20) {
+    notes.push("Direct commit review limited to the top 20 candidates.");
+  }
+  candidates.changes.sort(rank);
+  for (const item of candidates.changes.slice(0, 3)) {
+    for (const link of item.links || []) linkedIssues.add(link);
+  }
+  for (const item of helpIssues) {
+    if (item.pull_request || item.assignee || item.assignees?.length || item.state !== "open" ||
+        linkedIssues.has(item.html_url) || item.locked || bots.test(item.user?.login || "")) continue;
+    candidates.invitations.push(story(item, item.html_url, {
+      status: labelNames(item).includes("good first issue") ? "Good first issue" : "Open request",
+      action: "Read the request and comment on the issue if you can help.",
+      score: signal(item) + (labelNames(item).includes("digest-feature") ? 8 : 0),
+    }));
+  }
+  candidates.invitations.sort(rank);
+  const invited = new Set(candidates.invitations.slice(0, 2).map(item => item.url));
+  const threads = discussions.map(item => ({
+    ...item, html_url: item.url, labels: item.labels.nodes, user: item.author, discussion: true,
+  })).concat(activeIssues.filter(item =>
+    !item.pull_request && !linkedIssues.has(item.html_url) && !invited.has(item.html_url) &&
+    inWindow(item.updated_at, window) && (labelNames(item).some(label => topic.has(label)) || item.comments > 0)));
+  threads.sort((a, b) => (Number(b.discussion) - Number(a.discussion)) ||
+    (signal(b) - signal(a)) || a.html_url.localeCompare(b.html_url));
+  if (threads.length > 15) notes.push("Conversation review limited to the top 15 candidates.");
+  for (const item of threads.slice(0, 15)) {
+    if (bots.test(item.user?.login || "")) continue;
+    const updates = await settled(`Conversation #${item.number} comments`, async () => {
+      if (!item.discussion) {
+        return pages(octokit.rest.issues.listComments, { ...args, issue_number: item.number, since }, "Issue comments");
+      }
+      const result = await octokit.graphql(`query($owner: String!, $repo: String!, $number: Int!) {
+        repository(owner: $owner, name: $repo) { discussion(number: $number) {
+          comments(last: 20) { pageInfo { hasPreviousPage } nodes {
+            body url createdAt updatedAt authorAssociation author { login }
+            replies(last: 10) { pageInfo { hasPreviousPage } nodes {
+              body url createdAt updatedAt authorAssociation author { login }
+            } }
+          } }
+        } }
+      }`, { ...args, number: item.number });
+      const comments = result.repository.discussion.comments;
+      if (comments.pageInfo.hasPreviousPage || comments.nodes.some(c => c.replies.pageInfo.hasPreviousPage)) {
+        notes.push(`Discussion #${item.number}: older comments or replies were not retrieved.`);
+      }
+      return comments.nodes.flatMap(comment => [comment, ...comment.replies.nodes]);
+    });
+    const decision = item.answer && [item.answer.createdAt, item.answer.updatedAt].every(time => time && +new Date(time) < +window.end)
+      ? item.answer : null;
+    const comments = updates.filter(comment => inWindow(comment.createdAt || comment.created_at, window) &&
+      +new Date(comment.updatedAt || comment.updated_at) < +window.end &&
+      !bots.test((comment.author || comment.user)?.login || ""));
+    if (!comments.length && !inWindow(item.createdAt || item.created_at, window)) continue;
+    const maintainer = comments.filter(c => ["OWNER", "MEMBER", "COLLABORATOR"].includes(c.authorAssociation || c.author_association))
+      .sort((a, b) => Date.parse(b.createdAt || b.created_at) - Date.parse(a.createdAt || a.created_at))
+      .find(c => excerpt(c.body));
+    const context = decision || maintainer;
+    candidates.conversations.push(story(item, item.html_url, {
+      score: signal(item) + (item.discussion ? 4 : 0) + (context ? 2 : 0),
+      note: +new Date(item.updatedAt || item.updated_at) < +window.end ? excerpt(item.body) : "",
+      update: context && excerpt(context.body),
+      updateUrl: context && sourceUrl(context.html_url || context.url),
+      updateLabel: decision ? "Accepted answer" : "Maintainer update",
+    }));
+  }
+  candidates.conversations.sort(rank);
+  return { changes: candidates.changes.slice(0, 3), conversations: candidates.conversations.slice(0, 2),
+    invitations: candidates.invitations.slice(0, 2) };
+}
 
-  if (firstTimers.length) {
-    lines.push(
-      "## Welcome to our new contributors",
-      "",
-      `A warm welcome to **${firstTimers.map(text).join("**, **")}** for participating in discussions, code, or reviews across FIMS repositories during this period!`,
-      "",
-      "_Editor: verify individual welcomes and ensure attribution is accurate._",
-      ""
-    );
-    for (const p of firstTimers) {
-      memory.contributors[p] = date;
+function eventDate(event) {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: event.allDay ? "UTC" : zone, month: "long", day: "numeric",
+    ...(event.allDay ? {} : { hour: "numeric", minute: "2-digit", timeZoneName: "short" }),
+  }).format(event.start) + (event.allDay ? " (all day)" : "");
+}
+
+function draftIssue(month, data, events) {
+  const monthName = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", year: "numeric" })
+    .format(day(`${month}-01`));
+  const story = item => [
+    `### ${markdownText(item.title)}`,
+    [item.status && `**${markdownText(item.status)}.**`, item.note && markdownText(item.note)].filter(Boolean).join(" "),
+    item.update && `**${item.updateLabel}:** ${markdownText(item.update)}\n\n[Read the ${item.updateLabel.toLowerCase()}](${item.updateUrl}).`,
+    item.action && markdownText(item.action),
+    `[Read ${markdownText(item.title)} on GitHub](${item.url})`,
+  ].filter(Boolean).join("\n\n");
+  return [
+    `Subject: Around FIMS | ${monthName}\nPreview: What changed, where to weigh in, and what's coming up.`,
+    "# Around FIMS", markdownText(monthName), `## ${sections[0]}`,
+    [`## ${sections[1]}`, ...data.invitations.map(story)].join("\n\n"),
+    [`## ${sections[2]}`, ...data.changes.map(story)].join("\n\n"),
+    [`## ${sections[3]}`, ...data.conversations.map(story)].join("\n\n"),
+    `## ${sections[4]}`,
+    [`## ${sections[5]}`, ...events.map(e => `- **${markdownText(e.title)}** — ${markdownText(eventDate(e))}`),
+      `\n[View the FIMS community calendar](${calendarPage})`].join("\n"),
+  ].join("\n\n") + "\n";
+}
+
+function renderIssue(markdown, preview = false) {
+  const [subjectLine, previewLine, ...body] = markdown.split(/\r?\n/);
+  const subject = subjectLine.match(/^Subject: (.+)$/)?.[1]?.trim();
+  const preheader = previewLine?.match(/^Preview: (.+)$/)?.[1]?.trim();
+  if (!subject || !preheader || !body.some(line => line === "# Around FIMS")) {
+    throw new Error("Expected Subject, Preview, and an Around FIMS heading.");
+  }
+  if (!preview && /\b(?:TODO|TBD|EDITOR NOTE)\b|\[(?:add|replace|verify|editor|insert)\b/i.test(markdown)) {
+    throw new Error("Remove editorial placeholders before final rendering.");
+  }
+  const tokens = md.parse(body.join("\n"), {});
+  const blocks = [];
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type === "heading_open" && tokens[i].tag === "h2") {
+      let next = i + 3;
+      while (next < tokens.length &&
+          !(tokens[next].type === "heading_open" && tokens[next].tag === "h2")) next++;
+      const heading = tokens[i + 1].content;
+      if (next > i + 3 || (preview && [sections[0], sections[4]].includes(heading))) {
+        blocks.push({ featured: heading === sections[1], tokens: tokens.slice(i, next) });
+      }
+      i = next - 1;
+    } else {
+      if (!blocks.length) blocks.push({ tokens: [] });
+      blocks.at(-1).tokens.push(tokens[i]);
     }
   }
+  const styles = {
+    h1: "font-size:38px;line-height:1.15;margin:6px 0",
+    h2: "margin:0 0 8px;font-size:23px",
+    h3: "margin:0;font-size:17px",
+    p: "margin:0 0 14px",
+    a: "color:#075665;text-decoration:underline",
+    ul: "margin:0 0 14px;padding-left:22px",
+  };
+  function styleTokens(items) {
+    for (const token of items) {
+      if (token.type === "image") throw new Error("This email renderer supports text and links, not images.");
+      if (token.type === "link_open") {
+        const href = token.attrGet("href");
+        if (!/^https:\/\/[^/?#]+/i.test(href)) throw new Error("Email links must be absolute HTTPS URLs.");
+            const url = new URL(href);
+        if (url.username || url.password) throw new Error("Email links must not contain credentials.");
+      }
+      if (token.nesting === 1 && styles[token.tag]) token.attrSet("style", styles[token.tag]);
+      if (token.children) styleTokens(token.children);
+    }
+  }
+  function plainInline(inline) {
+    const parts = [];
+    const links = [];
+    for (const token of inline.children || []) {
+      if (token.type === "link_open") links.push(token.attrGet("href"));
+      if (token.type === "link_close") parts.push(` (${links.pop()})`);
+      if (["text", "code_inline", "html_inline"].includes(token.type)) parts.push(token.content);
+      if (["softbreak", "hardbreak"].includes(token.type)) parts.push("\n");
+    }
+    return parts.join("");
+  }
+  const footer = `Have a story, event, or tip? [Contact the FIMS team](https://noaa-fims.github.io/about/contact.html).\n\nFIMS community newsletter`;
+  const unsubscribe = preview ? "Unsubscribe link added in Brevo" : "{{ unsubscribe }}";
+  const literalBraces = html => html.replace(/[{}]/g, brace => brace === "{" ? "&#123;" : "&#125;");
+  const sectionsHtml = blocks.map(({ featured, tokens: content }, index) => {
+    styleTokens(content);
+    const html = literalBraces(md.renderer.render(content, md.options, {}));
+    if (index === 0) return `<header style="background:#103344;color:#fff;padding:24px"><p style="font-size:13px;font-weight:bold;margin:0">FISHERIES INTEGRATED MODELING SYSTEM</p>${html}</header>`;
+    const inner = preview && content.length === 3 ? `${html}<p>Editor-written section; blank in the draft.</p>` : html;
+    return `<section style="${featured ? "background:#e8f4f3;border-left:4px solid #166c67;padding:16px;margin:0 0 24px" : "margin:0 0 24px"}">${inner}</section>`;
+  });
+  const footerTokens = md.parse(footer, {});
+  styleTokens(footerTokens);
+  return {
+    html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${literalBraces(escape(subject))}</title></head>
+<body style="margin:0;background:#edf3f5;color:#182c38;font-family:Arial,sans-serif;font-size:16px;line-height:1.55">
+<div style="max-width:620px;margin:0 auto;background:#fff">
+<span style="display:none;max-height:0;overflow:hidden;mso-hide:all">${literalBraces(escape(preheader))}</span>
+${preview ? '<p style="padding:0 24px">Editorial preview — not ready to send.</p>' : ""}
+${sectionsHtml[0]}<main style="padding:24px 24px 0">${sectionsHtml.slice(1).join("\n")}</main>
+<footer style="background:#f1f6f7;padding:19px 24px;font-size:14px">${md.renderer.render(footerTokens, md.options, {})}${preview ? unsubscribe : `<a href="${unsubscribe}" style="${styles.a}">Unsubscribe</a>`}</footer></div></body></html>\n`,
+    text: [subject, preheader, ...blocks.flatMap(block => block.tokens.filter(t => t.type === "inline").map(plainInline)),
+      ...footerTokens.filter(t => t.type === "inline").map(plainInline), `Unsubscribe: ${unsubscribe}`].join("\n\n") + "\n",
+  };
+}
 
-  lines.push(
-    "## Next week's invitation",
-    "",
-    "_Editor: choose one concrete action above. Link directly to where members can participate._",
-    "",
-    "## Collection notes",
-    "",
-    `Repositories: ${repos.map(text).join(", ")}.`,
-    "",
-    "Only sources updated during the window are discovered; older unanswered questions may be missed.",
-    "Counts exclude detected bots and include top-level comments, discussion replies, and submitted PR reviews;",
-    "inline review comments, edits, reactions, and deleted activity are not counted.",
-    "Participation is not evidence of agreement, helpfulness, or impact. No contribution leaderboard is produced.",
-    "Closed issues are not assumed completed; merged PRs are not assumed released.",
-    "Recognition favors authors not spotlighted in 28 days; editors must verify credit for all roles.",
-    "Memory records reviewed selections only after the digest PR is merged; reconcile it with editorial deletions.",
-    ...[...notes].map(n => `- ${text(n)}`),
-    ""
-  );
+async function output(dir, rendered, filename) {
+  await Promise.all([
+    fs.writeFile(path.join(dir, `${filename}.html`), rendered.html),
+    fs.writeFile(path.join(dir, `${filename}.txt`), rendered.text),
+  ]);
+}
 
-  for (const note of notes) core.warning(note);
+async function main() {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: { month: { type: "string" }, "send-date": { type: "string" }, out: { type: "string", default: "digest-output" } },
+  });
+  const [command, input] = positionals;
+  if (command === "render" && input && positionals.length === 2) {
+    const rendered = renderIssue(await fs.readFile(input, "utf8"));
+    await fs.mkdir(values.out, { recursive: true });
+    return output(values.out, rendered, "newsletter");
+  }
+  if (command !== "collect" || positionals.length !== 1) throw new Error("Use collect or render ISSUE.md with --out DIR.");
+  const period = windows(values.month, values["send-date"]);
+  if (!process.env.GH_TOKEN) throw new Error("A read-only GH_TOKEN is required to collect GitHub evidence.");
+  const { Octokit } = await import("@octokit/rest");
+  const warnings = [];
+  const notes = [];
+  const [data, events] = await Promise.all([
+    collectGithub(new Octokit({ auth: process.env.GH_TOKEN, request: { timeout: 15000 } }), period.github, warnings, notes)
+      .catch(error => {
+        warnings.push(`GitHub collection failed (${error.status ? `HTTP ${error.status}` : error.message}).`);
+        return { changes: [], invitations: [], conversations: [] };
+      }),
+    fetchCalendar(period.calendar).catch(error => {
+      warnings.push(`Calendar unavailable (${error.message}); verify events manually.`);
+      return [];
+    }),
+  ]);
+  const issue = draftIssue(period.month, data, events);
+  await fs.mkdir(values.out, { recursive: true });
+  await Promise.all([
+    fs.writeFile(path.join(values.out, "issue.md"), issue),
+    fs.writeFile(path.join(values.out, "review.json"), JSON.stringify({
+      ...period, warnings, notes, calendarEventCount: events.length,
+      sources: Object.fromEntries(Object.entries(data).map(([section, items]) =>
+        [section, items.map(({ url, updateUrl }) => ({ url, updateUrl }))])),
+    }, null, 2) + "\n"),
+    output(values.out, renderIssue(issue, true), "preview"),
+  ]);
+  if (warnings.length) {
+    for (const warning of warnings) console.warn(warning);
+    process.exitCode = 2;
+  }
+}
 
-  fs.mkdirSync("blog", { recursive: true });
-  fs.mkdirSync(".github", { recursive: true });
-  fs.mkdirSync("digest-evidence", { recursive: true });
-
-  fs.writeFileSync(
-    `blog/community-digest-${date}.qmd`,
-    lines.join("\n")
-  );
-
-  fs.writeFileSync(
-    memoryPath,
-    JSON.stringify(memory, null, 2) + "\n"
-  );
-
-  fs.writeFileSync(
-    "digest-evidence/activity.json",
-    JSON.stringify({
-      since,
-      until,
-      repositories: repos,
-      notes: [...notes],
-      selected: [...selected],
-      stories,
-    }, null, 2)
-  );
-
-  core.setOutput("date", date);
-};
+module.exports = { calendarEvents, collectGithub, draftIssue, renderIssue, windows };
+if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });

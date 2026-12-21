@@ -1,0 +1,11 @@
+{
+  "name": "fims-community-digest",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "scripts": { "test": "node --test community-digest.test.cjs" },
+  "dependencies": {
+    "@octokit/rest": "22.0.1",
+    "markdown-it": "15.2.0",
+    "node-ical": "0.27.7"
+  }
+}
