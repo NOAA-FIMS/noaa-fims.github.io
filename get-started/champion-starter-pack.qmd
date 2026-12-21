@@ -3,13 +3,13 @@ title: "FIMS Champion Starter Kit"
 subtitle: "Ready-to-use slides, demo guidance, and talking points for introducing FIMS to your team."
 ---
 
-Use these materials to run a 15-minute lunch-and-learn, lab meeting demo, or 1-on-1 walkthrough with a colleague—no need to build anything from scratch.
+Use these materials to run a 15-minute lunch-and-learn, lab meeting demo, or 1-on-1 walkthrough with a colleague with no need to build anything from scratch.
 
 ---
 
 ## 1. 10-Minute "Intro to FIMS" Slide Deck Outline
 
-Use this 6-slide structure to introduce FIMS at a lab meeting or Science Center seminar. Keep each slide to 1–2 minutes.
+Use this 6-slide structure to introduce FIMS at a lab meeting or Science Center seminar.
 
 
 ---
@@ -21,7 +21,7 @@ Rather than maintaining a separate demo script, use the official **`fims-demo` v
 *   **View online:** [Introducing FIMS (`fims-demo`)](https://noaa-fims.github.io/FIMS/articles/fims-demo.html)
 *   **Open locally in R:** Once FIMS is installed, run `vignette("fims-demo", package = "FIMS")` to open the vignette, or `edit(vignette("fims-demo", package = "FIMS"))` to pull the executable R code straight into your editor.
 
-> **Champion Tip:** Run through the vignette once before your meeting to confirm your local install is up to date. If someone asks about installing on Windows, point them to the pre-compiled R-universe instructions on the [Get Started](https://noaa-fims.github.io/get-started) page so they avoid C++ toolchain setup.
+> **Champion Tip:** Run through the vignette once before your meeting to confirm your local install is up to date. If someone asks about installing on Windows, point them to the pre-compiled R-universe instructions on the [Get Started](https://noaa-fims.github.io/get-started) page so that they get the already compiled version of FIMS and avoid time-consuming compilation.
 
 ---
 
