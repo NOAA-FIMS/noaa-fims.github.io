@@ -1,0 +1,100 @@
+---
+title: "Around FIMS - 2026-12-21"
+date: 2026-12-21
+categories: [community-digest]
+draft: true
+---
+
+Reporting window: 2026-12-14T19:05:26.186Z to 2026-12-21T19:05:26.186Z (UTC).
+
+::: {.callout-warning}
+Editorial draft. Verify credit and add context before publication.
+No quotes, consensus, contributor profiles, or release availability are inferred.
+:::
+
+## What we accomplished together
+
+### docs: organize the FIMS DeepWiki around the R user workflow
+
+**Source:** [NOAA-FIMS/FIMS PR](https://github.com/NOAA-FIMS/FIMS/pull/2059) — merged.
+
+Opened by **osirisnasbre**.
+
+During this window: 8 human comments, replies, or review submissions; 3 distinct participants.
+
+Participants: e-perl-NOAA, kellijohnson-NOAA, osirisnasbre.
+
+Linked issues: [FIMS#1550](https://github.com/NOAA-FIMS/FIMS/issues/1550).
+
+**Why it matters:** _Editor: connect the source to members' experience._
+
+**Join in:** Check the source for usage and testing instructions; merged work is not necessarily released.
+
+### refactor: simplify size-product access and fleet probability mapping
+
+**Source:** [NOAA-FIMS/FIMS PR](https://github.com/NOAA-FIMS/FIMS/pull/1901) — merged.
+
+Opened by **awilnoaa**.
+
+During this window: 2 human comments, replies, or review submissions; 2 distinct participants.
+
+Participants: kellijohnson-NOAA, nathanvaughan-NOAA.
+
+**Why it matters:** _Editor: connect the source to members' experience._
+
+**Join in:** Check the source for usage and testing instructions; merged work is not necessarily released.
+
+## A question looking for another voice
+
+### \[FIMS User Setup Guide\] object ‘attr’ is not exported by 'namespace:xfun'
+
+**Source:** [NOAA-FIMS/FIMS issue](https://github.com/NOAA-FIMS/FIMS/issues/2098) — open.
+
+Opened by **efletcherPIFSC**.
+
+During this window: 1 human comments, replies, or review submissions; 1 distinct participants.
+
+Participants: efletcherPIFSC.
+
+**Why it matters:** _Editor: connect the source to members' experience._
+
+**Join in:** If you have relevant experience, offer an example or a clarifying question in the source thread.
+
+## A conversation worth joining
+
+### BIG Q. Partitions and timing in the RTMB rewrite: decisions for how should users set them up
+
+**Source:** [NOAA-FIMS/FIMS discussion](https://github.com/orgs/NOAA-FIMS/discussions/2045) — open.
+
+Opened by **grantdadams**.
+
+During this window: 32 human comments, replies, or review submissions; 10 distinct participants.
+
+Participants: Bai-Li-NOAA, Rick-Methot-NOAA, awilnoaa, e-perl-NOAA, grantdadams, iantaylor-NOAA, jimianelli, kellijohnson-NOAA, nathanvaughan-NOAA, wStockhausen.
+
+**Why it matters:** _Editor: connect the source to members' experience._
+
+**Join in:** Editor: identify the unresolved question and whose perspective would help.
+
+## Welcome to our new contributors
+
+A warm welcome to **Bai-Li-NOAA**, **Rick-Methot-NOAA**, **awilnoaa**, **e-perl-NOAA**, **efletcherPIFSC**, **grantdadams**, **iantaylor-NOAA**, **jimianelli**, **kellijohnson-NOAA**, **nathanvaughan-NOAA**, **osirisnasbre**, **wStockhausen** for participating in discussions, code, or reviews across FIMS repositories during this period!
+
+_Editor: verify individual welcomes and ensure attribution is accurate._
+
+## Next week's invitation
+
+_Editor: choose one concrete action above. Link directly to where members can participate._
+
+## Collection notes
+
+Repositories: NOAA-FIMS/FIMS, NOAA-FIMS/noaa-fims.github.io, NOAA-FIMS/case-studies, NOAA-FIMS/ecosystemom.
+
+Only sources updated during the window are discovered; older unanswered questions may be missed.
+Counts exclude detected bots and include top-level comments, discussion replies, and submitted PR reviews;
+inline review comments, edits, reactions, and deleted activity are not counted.
+Participation is not evidence of agreement, helpfulness, or impact. No contribution leaderboard is produced.
+Closed issues are not assumed completed; merged PRs are not assumed released.
+Recognition favors authors not spotlighted in 28 days; editors must verify credit for all roles.
+Memory records reviewed selections only after the digest PR is merged; reconcile it with editorial deletions.
+- NOAA-FIMS/FIMS: issue/PR retrieval capped at 100.

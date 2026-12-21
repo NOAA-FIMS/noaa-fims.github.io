@@ -1,0 +1,39 @@
+{
+  "stories": {
+    "https://github.com/NOAA-FIMS/FIMS/pull/2059": {
+      "lastFeatured": "2026-12-21",
+      "status": "merged",
+      "fingerprint": "61b51b3a591385c8946a325568fda908359930620e3c078ff672d6e10e5f8150"
+    },
+    "https://github.com/NOAA-FIMS/FIMS/pull/1901": {
+      "lastFeatured": "2026-12-21",
+      "status": "merged",
+      "fingerprint": "3875685a735e5755e88ff1dda46e7d8f5096b01eb4c404611520c180efb28e52"
+    },
+    "https://github.com/NOAA-FIMS/FIMS/issues/2098": {
+      "lastFeatured": "2026-12-21",
+      "status": "open",
+      "fingerprint": "8ec93cc5bc68020a35441a1d84dfd0d7584f16348a75dabc1879d5c49a033179"
+    },
+    "https://github.com/orgs/NOAA-FIMS/discussions/2045": {
+      "lastFeatured": "2026-12-21",
+      "status": "open",
+      "fingerprint": "f41ac80c697aa1460dd0c5bd0a1a0ff4328a553a10a4fe592735c8add0c455a2"
+    }
+  },
+  "spotlights": {},
+  "contributors": {
+    "Bai-Li-NOAA": "2026-12-21",
+    "Rick-Methot-NOAA": "2026-12-21",
+    "awilnoaa": "2026-12-21",
+    "e-perl-NOAA": "2026-12-21",
+    "efletcherPIFSC": "2026-12-21",
+    "grantdadams": "2026-12-21",
+    "iantaylor-NOAA": "2026-12-21",
+    "jimianelli": "2026-12-21",
+    "kellijohnson-NOAA": "2026-12-21",
+    "nathanvaughan-NOAA": "2026-12-21",
+    "osirisnasbre": "2026-12-21",
+    "wStockhausen": "2026-12-21"
+  }
+}
