@@ -9,6 +9,7 @@ on:
       send_date:
         description: "Planned send date in ET (YYYY-MM-DD); blank uses today"
         type: string
+  push:
   # Enable after an editor accepts the dry run in Brevo.
   # schedule:
   #   - cron: "17 14 2 * *"
