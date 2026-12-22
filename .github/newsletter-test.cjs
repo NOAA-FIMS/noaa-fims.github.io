@@ -1,6 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { blogPosts, calendarEvents, collectGithub, draftIssue, renderIssue, windows } = require("./newsletter.cjs");
+const MarkdownIt = require("markdown-it");
+const { blogPosts, calendarEvents, collectGithub, draftIssue, renderIssue, runSummary, windows } = require("./newsletter.cjs");
 
 const empty = { changes: [], conversations: [], invitations: [] };
 const link = (kind, id) => `https://github.com/NOAA-FIMS/FIMS/${kind}/${id}`;
@@ -45,7 +46,7 @@ test("calendar expands recurrence, honors overrides and cancellations, and exclu
 
 test("the human-written community note leads the issue and is required for final export", () => {
   const issue = draftIssue("2026-03", empty, []);
-  const preview = renderIssue(issue, true);
+  const preview = renderIssue(issue, "preview");
   assert.match(preview.html, /From the FIMS community[\s\S]*Editor to fill in[\s\S]*Upcoming events/);
   assert.match(preview.text, /Editor to fill in/);
   assert.doesNotMatch(preview.html, /Community corner|Software and documentation|On the FIMS blog|Welcome to FIMS/);
@@ -60,6 +61,35 @@ test("the human-written community note leads the issue and is required for final
   assert.doesNotMatch(final.html, /Community corner|Software and documentation|Editorial preview|Editor to fill in/);
   assert.match(final.html, /href="{{ unsubscribe }}"/);
   assert.match(final.text, /View the FIMS community calendar \(https:/);
+});
+
+test("the run summary renders the preview and preserves the exact Brevo source in a separate block", () => {
+  const issue = draftIssue("2026-03", empty, [], [{ title: "A blog post <script> ````", url: "https://noaa-fims.github.io/blog/post.html" }]);
+  const preview = renderIssue(issue, "preview");
+  const brevo = renderIssue(issue, "brevo-draft");
+  const summary = runSummary(issue, preview, brevo, ["Calendar data unavailable"]);
+  const tokens = new MarkdownIt({ html: true }).parse(summary, {});
+  const article = tokens.find(token => token.type === "html_block").content;
+  assert.match(article, /From the FIMS community[\s\S]*Editor to fill in[\s\S]*<a href="https:\/\/noaa-fims.github.io\/blog\/post.html"/);
+  assert.doesNotMatch(article, /<script>|<!doctype|style=|unsubscribe/);
+  const blocks = tokens.filter(token => token.type === "fence");
+  assert.equal(blocks[0].content, `${issue.split("\n", 2).join("\n")}\n`);
+  assert.equal(blocks[1].info, "html");
+  assert.equal(blocks[1].content, brevo.html);
+  assert.match(brevo.html, /From the FIMS community<\/h2>\s*<p[^>]*>\[Replace this with your community note before sending\.\]/);
+  assert.match(brevo.html, /href="{{ unsubscribe }}"/);
+  assert.doesNotMatch(brevo.html, /Editorial preview|Editor to fill in/);
+  assert.match(summary, /Collection warnings.*review\.json/);
+  assert.doesNotMatch(summary, /Calendar data unavailable/);
+});
+
+test("an oversized run summary points to the artifact without truncating the draft", () => {
+  const issue = draftIssue("2026-03", empty, []);
+  const preview = renderIssue(issue, "preview");
+  const brevo = { html: "\u{1F41F}".repeat(262144) };
+  const summary = runSummary(issue, preview, brevo, []);
+  assert.match(summary, /too large for the run summary.*brevo-draft\.html/);
+  assert.doesNotMatch(summary, /```/);
 });
 
 test("blog section links every published post in the reporting month", () => {

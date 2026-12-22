@@ -605,14 +605,16 @@ function draftIssue(month, data, events, posts = []) {
   ].join("\n\n") + "\n";
 }
 
-function renderIssue(markdown, preview = false) {
+function renderIssue(markdown, mode = "final") {
+  const preview = mode === "preview";
+  const final = !preview && mode !== "brevo-draft";
   const [subjectLine, previewLine, ...body] = markdown.split(/\r?\n/);
   const subject = subjectLine.match(/^Subject: (.+)$/)?.[1]?.trim();
   const preheader = previewLine?.match(/^Preview: (.+)$/)?.[1]?.trim();
   if (!subject || !preheader || !body.some(line => line === "# FIMS Newsletter")) {
     throw new Error("Expected Subject, Preview, and a FIMS Newsletter heading.");
   }
-  if (!preview && /\b(?:TODO|TBD|EDITOR NOTE)\b|\[(?:add|replace|verify|editor|insert)\b/i.test(markdown)) {
+  if (final && /\b(?:TODO|TBD|EDITOR NOTE)\b|\[(?:add|replace|verify|editor|insert)\b/i.test(markdown)) {
     throw new Error("Remove editorial placeholders before final rendering.");
   }
   const tokens = md.parse(body.join("\n"), {});
@@ -639,13 +641,15 @@ function renderIssue(markdown, preview = false) {
   const hasNote = note?.tokens.some((token, i) => token.type === "inline" &&
     note.tokens[i - 1]?.type === "paragraph_open" &&
     token.content.replace(/<!--[\s\S]*?-->/g, "").trim());
-  if (!preview && !hasNote) {
+  if (final && !hasNote) {
     throw new Error(`Write a community note under "${sections[0]}" before exporting the final newsletter.`);
   }
-  const notePrompt = "Write a short note here about the people behind FIMS: a community win, a member story, a thank-you, or one question for readers.";
+  const notePrompt = preview
+    ? "**Editor to fill in.** Write a short note here about the people behind FIMS: a community win, a member story, a thank-you, or one question for readers."
+    : "[Replace this with your community note before sending.]";
   const noteContent = hasNote ? note : {
     heading: sections[0],
-    tokens: md.parse(`## ${sections[0]}\n\n**Editor to fill in.** ${notePrompt}`, {}),
+    tokens: md.parse(`## ${sections[0]}\n\n${notePrompt}`, {}),
   };
   const orderedBlocks = [noteContent, ...bodyBlocks.filter(block => block !== note)];
   const styles = {
@@ -717,9 +721,11 @@ function renderIssue(markdown, preview = false) {
     const decorated = icon ? html.replace(/^<h2\b[^>]*>/, opening =>
       `${opening}<span aria-hidden="true" style="font-size:0.85em;margin-right:8px">${icon}</span>`) : html;
     return `<section style="margin:0 0 24px;${panel}">${decorated}</section>`;
-  });
+  }).join("\n");
+  const mastheadHtml = renderTokens(masthead.tokens, mastheadStyles);
   const footerTokens = md.parse(footer, {});
   return {
+    contentHtml: `${mastheadHtml}${sectionsHtml}`,
     html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${literalBraces(escape(subject))}</title></head>
 <body style="margin:0;background:#ebeeef;color:#213f4b;font-family:Arial,sans-serif;font-size:16px;line-height:1.55">
 <span style="display:none;max-height:0;overflow:hidden;mso-hide:all">${literalBraces(escape(preheader))}</span>
@@ -727,14 +733,33 @@ function renderIssue(markdown, preview = false) {
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;margin:auto;background:#ffffff;text-align:left;overflow-wrap:anywhere">
 ${preview ? '<tr><td style="padding:9px 22px;background:#fdebd3;color:#573301;font-size:13px;font-weight:bold">Editorial preview — not ready to send.</td></tr>' : ""}
 <tr><td style="background:#09414a;border-bottom:6px solid #4896a1;padding:26px 22px 22px">
-<header><p style="margin:0;color:#bed9de;font-size:12px;letter-spacing:1.5px;font-weight:bold">FISHERIES INTEGRATED MODELING SYSTEM</p>${renderTokens(masthead.tokens, mastheadStyles)}</header>
+<header><p style="margin:0;color:#bed9de;font-size:12px;letter-spacing:1.5px;font-weight:bold">FISHERIES INTEGRATED MODELING SYSTEM</p>${mastheadHtml}</header>
 </td></tr>
-<tr><td style="padding:22px 22px 0"><main>${sectionsHtml.join("\n")}</main></td></tr>
+<tr><td style="padding:22px 22px 0"><main>${sectionsHtml}</main></td></tr>
 <tr><td style="background:#e4f0f1;padding:18px 22px;font-size:14px"><footer>${renderTokens(footerTokens)}${preview ? unsubscribe : `<a href="${unsubscribe}" style="${styles.a}">Unsubscribe</a>`}</footer></td></tr>
 </table></td></tr></table></body></html>\n`,
     text: [subject, preheader, ...[masthead, ...orderedBlocks].flatMap(block => block.tokens.filter(t => t.type === "inline").map(plainInline)),
       ...footerTokens.filter(t => t.type === "inline").map(plainInline), `Unsubscribe: ${unsubscribe}`].join("\n\n") + "\n",
   };
+}
+
+function runSummary(issue, preview, brevo, warnings) {
+  function codeBlock(text, language) {
+    let length = 3;
+    for (const match of text.matchAll(/`+/g)) length = Math.max(length, match[0].length + 1);
+    const fence = "`".repeat(length);
+    return `${fence}${language}\n${text.endsWith("\n") ? text : `${text}\n`}${fence}\n`;
+  }
+  const advisory = warnings.length ? "**Collection warnings:** Review `review.json` in the artifact before using this draft.\n\n" : "";
+  const metadata = issue.split(/\r?\n/, 2).join("\n");
+  const article = preview.contentHtml.replace(/ style="[^"]*"/g, "")
+    .replace(/<(\/?)h([1-3])>/g, (_, close, level) => `<${close}h${Number(level) + 2}>`);
+  const summary = `## Newsletter preview\n\n${advisory}**Editorial draft.** Shown with GitHub styling, not the Brevo layout.\n\n` +
+    `<div>\n${article}</div>\n\n` +
+    "## Copy HTML for Brevo\n\nPaste the HTML source into Brevo's **HTML custom code** editor. Replace `[Replace this with your community note before sending.]` there and enter the subject and preview text in their separate fields.\n\n" +
+    codeBlock(metadata, "text") + "\n" + codeBlock(brevo.html, "html");
+  return Buffer.byteLength(summary) < 1024 * 1024 ? summary
+    : `## FIMS Newsletter\n\n${advisory}The draft is too large for the run summary. Use \`preview.html\`, \`brevo-draft.html\`, and \`issue.md\` in the artifact.\n`;
 }
 
 async function output(dir, rendered, filename) {
@@ -777,6 +802,8 @@ async function main() {
     }),
   ]);
   const issue = draftIssue(period.month, data, events, posts);
+  const preview = renderIssue(issue, "preview");
+  const brevo = renderIssue(issue, "brevo-draft");
   await fs.mkdir(values.out, { recursive: true });
   await Promise.all([
     fs.writeFile(path.join(values.out, "issue.md"), issue),
@@ -787,13 +814,17 @@ async function main() {
           url, questionUrl: question?.url, updateUrl: update?.url, followUps, login, published,
         }))])),
     }, null, 2) + "\n"),
-    output(values.out, renderIssue(issue, true), "preview"),
+    output(values.out, preview, "preview"),
+    fs.writeFile(path.join(values.out, "brevo-draft.html"), brevo.html),
   ]);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, runSummary(issue, preview, brevo, warnings));
+  }
   if (warnings.length) {
     for (const warning of warnings) console.warn(warning);
     process.exitCode = 2;
   }
 }
 
-module.exports = { blogPosts, calendarEvents, collectGithub, draftIssue, renderIssue, windows };
+module.exports = { blogPosts, calendarEvents, collectGithub, draftIssue, renderIssue, runSummary, windows };
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
