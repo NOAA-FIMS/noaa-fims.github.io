@@ -705,6 +705,7 @@ function renderIssue(markdown, preview = false) {
   const sectionIcons = new Map([
     [sections[0], "&#x1F41F;"],
     [sections[1], "&#x1F91D;"],
+    [sections[2], "&#x1F4BB;"],
     [sections[3], "&#x1F4AC;"],
     ["Welcome to FIMS", "&#x1F44B;"],
     [sections[5], "&#x1F4C5;"],
