@@ -656,23 +656,33 @@ async function collectRepository(octokit, window, warnings, notes, meta) {
       if (followUps.length === 2 || checked.size === 4) break;
     }
     const proposalPattern = /\b(?:propos(?:e|al)|suggest|prefer|recommend|instead|trade.off|should|it makes sense)\b/i;
-    const update = answer ? evidence(answer)[0] : preferred(statements.filter(({ line, url }) =>
-      url !== question?.url && !line.endsWith("?") && proposalPattern.test(line) && !dependent.test(line)), ({ line }) =>
-      Number(readerImpact.test(line)) * 3 + Number(/recommend|prefer|instead|trade.off/i.test(line)) * 2);
+    const allUpdates = statements.filter(({ line, url }) =>
+      url !== question?.url && !line.endsWith("?") && proposalPattern.test(line) && !dependent.test(line))
+      .sort((a, b) => (Number(readerImpact.test(b.line)) * 3 + Number(/recommend|prefer|instead|trade.off/i.test(b.line)) * 2) -
+                      (Number(readerImpact.test(a.line)) * 3 + Number(/recommend|prefer|instead|trade.off/i.test(a.line)) * 2));
+    const highlights = [];
+    if (answer) highlights.push({ ...evidence(answer)[0], label: "Accepted answer" });
+    const seenUrls = new Set(highlights.map(h => h.url));
+    for (const stmt of allUpdates) {
+      if (highlights.length >= 3) break;
+      if (!seenUrls.has(stmt.url)) {
+        seenUrls.add(stmt.url);
+        highlights.push({ ...stmt, label: item.review ? "Review perspective" : "Point raised" });
+      }
+    }
     const people = new Set(comments.map(comment => (comment.author || comment.user)?.login).filter(Boolean));
-    if (!question && !update && !followUps.length &&
+    if (!question && !highlights.length && !followUps.length &&
         !(people.size >= 2 && editorialBoost(item))) continue;
     const latest = Math.max(Date.parse(item.createdAt || item.created_at) || 0,
       Date.parse(answer?.createdAt) || 0, ...comments.map(comment => Date.parse(comment.createdAt || comment.created_at)));
     const activity = new Set(comments.map(comment => comment.html_url || comment.url)).size;
     candidates.conversations.push(story(item, item.html_url, {
       score: signal(item) + editorialBoost(item) + Math.min(people.size, 3) +
-        Number(Boolean(question)) * 4 + Number(Boolean(update)) * 2 +
+        Number(Boolean(question)) * 4 + highlights.length * 2 +
         Number(Boolean(answer)) * 7 + followUps.length * 5,
       note: question ? "" : excerpt(opening),
       question,
-      update,
-      updateLabel: answer ? "Accepted answer" : item.review ? "Review perspective" : "One proposal",
+      highlights,
       followUps,
       latest,
       engagement: Math.log2(1 + activity) + 2 * (latest - +window.start) / (+window.end - +window.start),
@@ -827,26 +837,25 @@ function draftIssue(month, data, events, posts = []) {
     return result + markdownText(text.slice(start));
   };
   const evidenceLink = item => `[${markdownText(namesOnly(item.line))}](${item.url})`;
-  const headline = item => `### [${markdownText(namesOnly(item.title))}](${item.url})`;
+  const headline = item => {
+    const chips = [item.repository, item.status].filter(Boolean).map(text => `\`${text}\``).join(" ");
+    return `### [${markdownText(namesOnly(item.title))}](${item.url})${chips ? ` ${chips}` : ""}`;
+  };
   const story = item => [
     headline(item),
-    [item.repository && `**${markdownText(item.repository)}.**`, item.status && `**${markdownText(item.status)}.**`,
-      item.note && linkedText(item.note, item.url)].filter(Boolean).join(" "),
+    item.note ? linkedText(item.note, item.url) : "",
     item.update && `**${item.updateLabel}:** ${evidenceLink(item.update)}`,
     item.action && markdownText(item.action),
   ].filter(Boolean).join("\n\n");
   const discussion = item => {
     const developments = [
-      item.update && evidenceLink({ ...item.update, line: `“${item.update.line}”` }),
-      ...(item.followUps || []).map(pull => `A related change ${pull.status === "Merged" ? "was merged" : "was proposed"}: ${evidenceLink({ ...pull, line: pull.title })}.`),
-    ].filter(Boolean);
+      ...(item.highlights || []).map(h => `- **${h.label}:** ${evidenceLink({ ...h, line: `“${h.line}”` })}`),
+      ...(item.followUps || []).map(pull => `- A related change ${pull.status === "Merged" ? "was merged" : "was proposed"}: ${evidenceLink({ ...pull, line: pull.title })}.`),
+    ];
     return [
       headline(item),
-      [
-        item.repository && `**${markdownText(item.repository)}.**`,
-        item.question ? evidenceLink(item.question) : item.note && linkedText(item.note, item.url),
-        developments.join(" ") || "No clear answer or next step surfaced in the reporting period.",
-      ].filter(Boolean).join(" "),
+      item.question ? evidenceLink(item.question) : item.note && linkedText(item.note, item.url),
+      developments.length ? developments.join("\n") : "No clear answer or next step surfaced in the reporting period.",
     ].filter(Boolean).join("\n\n");
   };
   const welcome = new Map();
@@ -935,6 +944,7 @@ function renderIssue(markdown, mode = "final") {
     blockquote: "margin:14px 0;padding:12px 14px 1px;border-left:3px solid #d38b27;background:#ffffff",
     ul: "margin:0 0 14px;padding-left:22px",
     li: "padding:0 0 7px",
+    code: "border-radius:4px;padding:2px 6px;font-size:11px;font-family:Arial,sans-serif;font-weight:bold;letter-spacing:0.5px;text-transform:uppercase;vertical-align:middle;margin-left:6px",
   };
   const mastheadStyles = {
     ...styles,
@@ -944,6 +954,23 @@ function renderIssue(markdown, mode = "final") {
   function styleTokens(items, activeStyles, calendarButton) {
     for (const token of items) {
       if (token.nesting === 1 && activeStyles[token.tag]) token.attrSet("style", activeStyles[token.tag]);
+      if (token.type === "code_inline" && activeStyles.code) {
+        let bg = "#ebeeef";
+        let color = "#213f4b";
+        const text = token.content.toLowerCase();
+        if (text.includes("merged") || text.includes("completed") || text.includes("released") || text.includes("landed")) {
+          bg = "#d6ebff"; color = "#004791"; // Blue
+        } else if (text.includes("review") || text.includes("open") || text.includes("ready") || text.includes("underway") || text.includes("first issue")) {
+          bg = "#d1f4e1"; color = "#006233"; // Green
+        } else if (text.includes("draft") || text.includes("planned") || text.includes("up next")) {
+          bg = "#ffead1"; color = "#964500"; // Orange
+        } else if (text.includes("not planned")) {
+          bg = "#ffe1e1"; color = "#a60000"; // Red
+        } else if (text.includes("milestone")) {
+          bg = "#e4d9ff"; color = "#43149e"; // Purple
+        }
+        token.attrSet("style", `background:${bg};color:${color};${activeStyles.code}`);
+      }
       if (token.type === "image") throw new Error("This email renderer supports text and links, not images.");
       if (token.type === "link_open") {
         const href = token.attrGet("href");
@@ -963,7 +990,8 @@ function renderIssue(markdown, mode = "final") {
     for (const token of inline.children || []) {
       if (token.type === "link_open") links.push(token.attrGet("href"));
       if (token.type === "link_close") parts.push(` (${links.pop()})`);
-      if (["text", "code_inline", "html_inline"].includes(token.type)) parts.push(token.content);
+      if (["text", "html_inline"].includes(token.type)) parts.push(token.content);
+      if (token.type === "code_inline") parts.push(`[${token.content}]`);
       if (["softbreak", "hardbreak"].includes(token.type)) parts.push("\n");
     }
     return parts.join("");
