@@ -140,19 +140,24 @@ test("renderer escapes markup and Brevo directives and rejects incomplete or cre
 test("collection filters internal changes and surfaces the current question and verified follow-ups", async () => {
   const body = "Here is a concrete change in how model inputs are reported.";
   const discussionUrl = "https://github.com/orgs/NOAA-FIMS/discussions/1";
+  const website = "noaa-fims.github.io";
+  const webLink = (kind, id) => `https://github.com/NOAA-FIMS/${website}/${kind}/${id}`;
+  const date = "2026-03-16T12:00:00Z";
   const issue = (number, fields = {}) => ({ id: number, number, html_url: link("issues", number),
     title: `Issue ${number}`, body, state: "open", labels: [], ...fields });
   const request = (number, fields) => issue(number, { labels: [{ name: "good first issue" }], ...fields });
   const pr = (number, title, login) => ({ ...issue(number), html_url: link("pull", number), title,
     node_id: String(number), user: { login, type: "User" } });
   const args = [];
+  let includeDecision = false;
+  let includeMoreDiscussions = false;
   const rest = {
-    repos: { get: async () => ({ data: { private: false, default_branch: "main", has_discussions: true } }),
+    repos: { listForOrg: "repositories",
       listReleases: "releases", listCommits: "commits",
       listPullRequestsAssociatedWithCommit: async () => ({ data: [{}] }) },
     search: { issuesAndPullRequests: "pulls" },
-    issues: { listForRepo: "issues", listComments: "comments" },
-    pulls: { get: async ({ pull_number }) => ({ data: {
+    issues: { listForRepo: "issues", listComments: "comments", listMilestones: "milestones" },
+    pulls: { list: "active pulls", listReviews: "reviews", listReviewComments: "review comments", get: async ({ pull_number }) => ({ data: {
       title: "feat: Expand maturity inputs", html_url: link("pull", pull_number),
       created_at: "2026-03-05T05:00:00Z", merged_at: "2026-04-04T05:00:00Z",
     } }) },
@@ -163,13 +168,66 @@ test("collection filters internal changes and surfaces the current question and 
       async *iterator(method, params) {
         args.push([method, params]);
         const page = (data, next = false) => ({ data, headers: { link: next ? 'x; rel="next"' : "" } });
-        if (method === "releases") yield page([{ tag_name: "v1", published_at: "2026-03-15T12:00:00Z",
-          body: `${body}\nhttps://github.com/NOAA-FIMS/FIMS/pull/1`, html_url: link("releases/tag", "v1") }]);
-        if (method === "pulls" && params.q.includes("is:pr")) {
-          yield page([pr(1, "Released model", "returning"), pr(2, "Fix the model setup", "NewPerson"),
-            pr(3, "Outside boundary", "outside"), pr(4, "fix: Change model fixtures", "NewPerson")]);
+        if (method === "repositories") {
+          yield page([
+            { name: "FIMS", visibility: "public", default_branch: "main", has_discussions: true },
+            { name: "private-repo", visibility: "private", private: true },
+          ], true);
+          yield page([{ name: website, visibility: "public", default_branch: "web-main" }]);
         }
-        if (method === "commits") yield page([{ sha: "abc", html_url: link("commit", "abc"),
+        if (method === "releases" && params.repo === "FIMS") yield page([{ tag_name: "v1", published_at: "2026-03-15T12:00:00Z",
+          body: `${body}\nhttps://github.com/NOAA-FIMS/FIMS/pull/1`, html_url: link("releases/tag", "v1") }]);
+        if (method === "pulls" && params.q.includes("repo:NOAA-FIMS/FIMS ")) {
+          yield page([pr(1, "Released model", "returning"), pr(2, "Fix the model setup", "NewPerson"),
+            pr(3, "Outside boundary", "outside"), pr(4, "fix: Change model fixtures", "NewPerson"),
+            { ...pr(6, "docs: Expand the model guide", "returning"),
+              body: "| Topic | Change |\n| --- | --- |\n| Modeling | Users can now find projection examples in `vignettes/fims-demo-projections.Rmd` |" }]);
+        }
+        if (method === "pulls" && params.q.includes(website)) yield page([
+          { ...pr(5, "feat: Rebuild documentation navigation", "editor"), html_url: webLink("pull", 5),
+            body: "1. Readers can now browse worked examples by topic.\n2. ![New catalog view](https://example.com/image.png)" },
+          { ...pr(7, "Add plot preview", "editor"), html_url: webLink("pull", 7),
+            body: "![image](https://example.com/plot.png)" },
+        ]);
+        if (method === "active pulls" && params.repo === "FIMS") yield page([
+          { ...pr(19, "Review improved projection examples", "editor"), updated_at: date, created_at: date, base: { ref: "main" } },
+        ]);
+        if (method === "active pulls" && params.repo === website) yield page([
+          { ...pr(20, "Design the documentation architecture", "editor"), html_url: webLink("pull", 20),
+            updated_at: date, created_at: "2026-02-01T12:00:00Z" },
+        ]);
+        if (method === "reviews" && params.pull_number === 20) yield page([
+          { body: "I recommend keeping navigation independent from the model documentation.", submitted_at: date,
+            html_url: `${webLink("pull", 20)}#pullrequestreview-1`, user: { login: "reviewer" } },
+        ]);
+        if (method === "review comments" && params.pull_number === 20) yield page([
+          { body: "How should readers find the model documentation from the landing page?", created_at: date,
+            updated_at: date, html_url: `${webLink("pull", 20)}#discussion_r123`, user: { login: "editor" } },
+        ]);
+        if (method === "milestones" && params.repo === "FIMS") yield page([
+          { title: "FIMS 2.0", state: "open", due_on: "2026-04-15T00:00:00Z", html_url: link("milestone", 1) },
+          { title: "Old milestone", state: "closed", due_on: "2026-04-15T00:00:00Z", html_url: link("milestone", 2) },
+        ]);
+        if (method === "issues" && !params.labels && params.repo === website) yield page([
+          { ...issue(21, { title: "Correct model output after upstream fix", state: "closed", state_reason: "completed", closed_at: date }),
+            node_id: "closure", html_url: webLink("issues", 21) },
+          { ...issue(23, { title: "Won't fix", state: "closed", state_reason: "not_planned", closed_at: date }),
+            node_id: "skip", html_url: webLink("issues", 23) },
+          ...(includeDecision ? [{ ...issue(30, { title: "Keep one model interface", state: "closed",
+            state_reason: "not_planned", closed_at: date, labels: [{ name: "newsletter-feature" }] }),
+          node_id: "decision", html_url: webLink("issues", 30) }] : []),
+          { ...issue(24, { title: "Closed by a PR", state: "closed", state_reason: "completed", closed_at: date }),
+            node_id: "pr-closure", html_url: webLink("issues", 24) },
+        ]);
+        if (method === "comments" && params.issue_number === 21) yield page([
+          { body: "This was fixed upstream and the model output is now correct.", created_at: date, updated_at: date,
+            html_url: `${webLink("issues", 21)}#issuecomment-1` },
+        ]);
+        if (method === "comments" && params.issue_number === 30) yield page([
+          { body: "We decided to keep the current interface so existing models stay compatible.", created_at: date,
+            updated_at: date, html_url: `${webLink("issues", 30)}#issuecomment-1` },
+        ]);
+        if (method === "commits" && params.repo === "FIMS") yield page([{ sha: "abc", html_url: link("commit", "abc"),
           commit: { message: "Duplicate work", committer: { date: "2026-03-16T12:00:00Z" } } }]);
         if (method === "issues" && params.labels === "good first issue") {
           yield page([request(7, { assignee: { login: "assigned" } })], true);
@@ -178,6 +236,28 @@ test("collection filters internal changes and surfaces the current question and 
       },
     },
     async graphql(query, vars) {
+      if (query.includes("projectsV2")) return { organization: { projectsV2: { pageInfo: {},
+        nodes: [{ number: 33, public: true }, { number: 34, public: false }] } } };
+      if (query.includes("projectV2(")) {
+        assert.equal(vars.number, 33);
+        const item = (id, name, status = "Ready", isPrivate = false) => ({
+          content: { title: name, url: webLink("issues", id), repository: { nameWithOwner: `NOAA-FIMS/${website}`, isPrivate } },
+          fieldValueByName: { name: status, updatedAt: date },
+        });
+        return { organization: { projectV2: { title: "FIMS Planning", url: "https://github.com/orgs/NOAA-FIMS/projects/33",
+          public: true, items: { pageInfo: {}, nodes: [
+            item(25, "Model training materials"), item(26, "Private work", "Ready", true),
+            item(27, "Completed work", "Done"), item(28, "Roadmap migration", "In progress"),
+            { ...item(29, "Core FIMS planning"), content: { title: "Core FIMS planning",
+              url: link("issues", 29), repository: { nameWithOwner: "NOAA-FIMS/FIMS", isPrivate: false } } },
+          ] } } } };
+      }
+      if (query.includes("CLOSED_EVENT")) return { nodes: vars.ids.map(id => ({
+        subIssuesSummary: id === "epic" ? { total: 4, completed: 4 } : { total: 0, completed: 0 },
+        timelineItems: { nodes: [{ createdAt: date, stateReason: ["skip", "decision"].includes(id) ? "NOT_PLANNED" : "COMPLETED",
+          closer: id === "pr-closure" ? { __typename: "PullRequest" } : null,
+          url: `${webLink("issues", { closure: 21, epic: 22, skip: 23, "pr-closure": 24, decision: 30 }[id])}#event-1` }] },
+      })) };
       if (vars.q0) {
         return Object.fromEntries(Object.values(vars).map((search, i) => [`prior${i}`, {
           issueCount: search.includes("author:returning") ? 1 : 0,
@@ -202,6 +282,16 @@ test("collection filters internal changes and surfaces the current question and 
         } } } };
       }
       if (vars.number) {
+        if (vars.number !== 1) {
+          const activity = { 31: [27, 28, 29], 32: [29], 33: [3], 34: [2, 3] }[vars.number];
+          return { repository: { discussion: { comments: { pageInfo: {}, nodes: activity.map(day => ({
+            body: "How should we organize the next model training session?",
+            url: `${link("discussions", vars.number)}#discussioncomment-${day}`,
+            createdAt: `2026-03-${String(day).padStart(2, "0")}T12:00:00Z`,
+            updatedAt: `2026-03-${String(day).padStart(2, "0")}T12:00:00Z`,
+            author: { login: "reviewer" }, replies: { pageInfo: {}, nodes: [] },
+          })) } } } };
+        }
         const comment = (body, number, login) => ({
           body, url: `${discussionUrl}#discussioncomment-${number}`, createdAt: `2026-03-${number}T12:00:00Z`,
           updatedAt: `2026-03-${number}T12:00:00Z`, author: { login },
@@ -216,13 +306,28 @@ test("collection filters internal changes and surfaces the current question and 
       return { repository: { discussions: { pageInfo: {}, nodes: [{
         number: 1, title: "Input validation", url: discussionUrl, body,
         createdAt: "2026-03-02T12:00:00Z", updatedAt: "2026-03-08T12:00:00Z", labels: { nodes: [] },
-      }] } } };
+      }, ...(includeMoreDiscussions ? [31, 32, 33, 34].map(number => ({
+        number, title: `Training thread ${number}`, url: link("discussions", number), body,
+        createdAt: "2026-03-01T12:00:00Z", updatedAt: date, labels: { nodes: [] },
+      })) : [])] } } };
     },
   };
   const warnings = [];
   const { github } = windows("2026-03", "2026-04-02", new Date("2026-04-02T12:00:00Z"));
   const result = await collectGithub(octokit, github, warnings);
-  assert.deepEqual(result.changes.map(item => item.title), ["v1", "Fix the model setup"]);
+  const change = title => result.changes.find(item => item.title === title);
+  assert.ok(change("v1"));
+  assert.ok(change("Fix the model setup"));
+  assert.equal(change("Fix the model setup").status, "Recently merged");
+  assert.equal(change("Review improved projection examples").status, "Open for review");
+  assert.match(change("Expand the model guide").note, /find projection examples/);
+  assert.match(change("Correct model output after upstream fix").update.line, /fixed upstream/);
+  assert.ok(!change("Closed by a PR") && !change("Won't fix"));
+  assert.equal(result.changes.filter(item => item.repository).length, 1);
+  assert.deepEqual(result.roadmap.map(item => item.title), ["FIMS 2.0", "Core FIMS planning", "Model training materials"]);
+  const review = result.conversations.find(item => item.url === webLink("pull", 20));
+  assert.match(review.question.url, /#discussion_r123$/);
+  assert.match(review.update.url, /#pullrequestreview-1$/);
   assert.deepEqual(result.invitations.map(item => item.title), ["Issue 8"]);
   assert.deepEqual(result.contributors, [{ login: "NewPerson", url: link("pull", 2) }]);
   assert.deepEqual(result.introductions.map(entry => entry.login), ["newperson"]);
@@ -232,10 +337,22 @@ test("collection filters internal changes and surfaces the current question and 
     number: 10, title: "Expand maturity inputs", url: link("pull", 10), status: "Proposed",
   }]);
   const { html } = renderIssue(withCommunityNote(draftIssue("2026-03", result, [])));
-  assert.match(html, /The question:[\s\S]*Follow-up:[\s\S]*Proposed:/);
+  assert.match(html, /Can we keep spawning biomass as a separate model output\?<\/a> A related change was proposed:/);
+  assert.match(html, /How should readers find the model documentation from the landing page\?<\/a> <a[^>]*>“I recommend keeping navigation/);
+  assert.match(html, /href="https:\/\/github.com\/NOAA-FIMS\/FIMS\/pull\/6"[^>]*>fims-demo-projections\.Rmd<\/a>/);
+  assert.match(html, /&#x1F5FA;&#xFE0F;<\/span>Roadmap progress/);
+  assert.doesNotMatch(html, /The question:|One point raised in the thread:|Follow-up:|Review perspective:|Merged into development|Marked complete on a public project|Project board:|vignettes\/fims-demo-projections/);
   assert.match(html, /Welcome to FIMS[\s\S]*NewPerson[\s\S]*First merged FIMS PR[\s\S]*Introduction/);
   assert.equal((html.match(/newperson/gi) || []).length, 1);
   assert.doesNotMatch(html, /Maintainer update|this older model/);
   assert.deepEqual(warnings, []);
   assert.ok(args.some(([method, params]) => method === "commits" && params.sha === "main"));
+  includeDecision = true;
+  includeMoreDiscussions = true;
+  const decisionDraft = await collectGithub(octokit, github, warnings);
+  const decision = decisionDraft.changes.find(item => item.url === webLink("issues", 30));
+  assert.equal(decision.status, "Issue closed as not planned");
+  assert.match(decision.update.line, /decided to keep the current interface/);
+  assert.deepEqual(decisionDraft.conversations.map(item => item.title),
+    ["Training thread 31", "Training thread 32", "Input validation"]);
 });

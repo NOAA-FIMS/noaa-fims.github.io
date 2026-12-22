@@ -5,7 +5,7 @@ The newsletter covers the previous complete month in Eastern time and looks ahea
 ## Set up the first dry run
 
 1. Assign an editor and a backup. Confirm the approved Brevo sender, reply-to address, opted-in list, and internal test recipients. Keep editor additions and subscriber information outside this public repository.
-2. Provide `DIGEST_READ_TOKEN` in this repository's Actions secrets using an approved read-only credential that can access the public `NOAA-FIMS/FIMS` issues, PRs, repository contents, and Discussions, including GraphQL. Do not reuse a write token or log the credential. The Actions runner uses a separate `GITHUB_TOKEN` with read-only checkout access.
+2. Provide `DIGEST_READ_TOKEN` in this repository's Actions secrets using an approved read-only credential that can access public `NOAA-FIMS` repositories, including issues, PRs, reviews, and Discussions. It also needs read access to the organization's public Projects through GraphQL (for example, `read:project` on an approved classic token). Do not reuse a write token or log the credential. The Actions runner uses a separate `GITHUB_TOKEN` with read-only checkout access.
 3. Once the workflow is on the default branch, run **Actions → FIMS newsletter → Run workflow**. Leave the month blank for last month or enter a past `YYYY-MM`. Set the planned send date as `YYYY-MM-DD` in Eastern time, or leave it blank to start the event window today. The schedule stays commented out until an editor accepts the dry run in Brevo.
 
 ## Review and copy from the Actions summary
@@ -14,6 +14,12 @@ The newsletter covers the previous complete month in Eastern time and looks ahea
 2. Before copying the HTML, [find this month's community story](#find-this-months-community-story). If you already have a story, skip the scout.
 3. Under **Copy HTML for Brevo**, copy the HTML code block into Brevo's [HTML custom code editor](https://help.brevo.com/hc/en-us/articles/4672127581074-Upload-an-HTML-file-to-design-your-emails-HTML-custom-code-editor). Enter the subject and preview text from the summary in their separate Brevo fields. If the draft is too large for the summary, copy the source from `brevo-draft.html` and the metadata from `issue.md` in the artifact instead.
 4. In Brevo, replace `[Replace this with your community note before sending.]` inside its paragraph and remove any other editorial placeholders. Then follow the sending checklist below. This route doesn't need a local render.
+
+## Check repository and roadmap highlights
+
+The draft prioritizes the main `NOAA-FIMS/FIMS` repository and includes at most one highlight from another organization repository per section. **Roadmap progress** looks ahead: it lists open milestones with a target in the next 90 days after the reporting month and open issues marked ready, planned, underway, or under review on public Projects. Board statuses describe current plans, not commitments or release dates. Project source links remain in `review.json`.
+
+**Software and documentation** mixes recent changes with open or draft PRs when suitable items are available. File references show the filename and link to their source PR or issue. Review the linked PR for screenshots, figures, and context; the collector reads lists, tables, and descriptive alt text but does not inspect image pixels or embed attachments. Significant issue closures can still appear, with completed issues distinguished from decisions not to proceed. **From the discussions** ranks threads by activity and recency within the reporting month and shows up to three, with the question and a short, source-linked summary. Use `review.json` to check for coverage gaps.
 
 ## Find this month's community story
 
