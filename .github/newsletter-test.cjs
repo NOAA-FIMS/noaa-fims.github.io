@@ -67,7 +67,8 @@ test("the run summary renders the preview and preserves the exact Brevo source i
   const issue = draftIssue("2026-03", empty, [], [{ title: "A blog post <script> ````", url: "https://noaa-fims.github.io/blog/post.html" }]);
   const preview = renderIssue(issue, "preview");
   const brevo = renderIssue(issue, "brevo-draft");
-  const summary = runSummary(issue, preview, brevo, ["Calendar data unavailable"]);
+  const revision = "a".repeat(40);
+  const summary = runSummary(issue, preview, brevo, ["Calendar data unavailable"], revision);
   const tokens = new MarkdownIt({ html: true }).parse(summary, {});
   const article = tokens.find(token => token.type === "html_block").content;
   assert.match(article, /From the FIMS community[\s\S]*Editor to fill in[\s\S]*<a href="https:\/\/noaa-fims.github.io\/blog\/post.html"/);
@@ -81,6 +82,8 @@ test("the run summary renders the preview and preserves the exact Brevo source i
   assert.doesNotMatch(brevo.html, /Editorial preview|Editor to fill in/);
   assert.match(summary, /Collection warnings.*review\.json/);
   assert.doesNotMatch(summary, /Calendar data unavailable/);
+  const scoutLink = `[Before you paste into Brevo, use this prompt to generate ideas for this month's community story!](https://github.com/NOAA-FIMS/noaa-fims.github.io/blob/${revision}/.github/newsletter.md#find-this-months-community-story)`;
+  assert.ok(summary.includes(`${scoutLink}\n\n## Copy HTML for Brevo`));
 });
 
 test("an oversized run summary points to the artifact without truncating the draft", () => {
@@ -89,6 +92,7 @@ test("an oversized run summary points to the artifact without truncating the dra
   const brevo = { html: "\u{1F41F}".repeat(262144) };
   const summary = runSummary(issue, preview, brevo, []);
   assert.match(summary, /too large for the run summary.*brevo-draft\.html/);
+  assert.match(summary, /newsletter\.md#find-this-months-community-story/);
   assert.doesNotMatch(summary, /```/);
 });
 
