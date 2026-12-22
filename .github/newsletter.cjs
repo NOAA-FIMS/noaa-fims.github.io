@@ -248,28 +248,29 @@ async function firstIntroductions(octokit, window) {
   throw new Error("Introduction history is incomplete; first-time posters could not be verified.");
 }
 
-async function firstContributors(octokit, merged, window, defaultBranch) {
+async function firstTimeAuthors(octokit, items, type, queryFn) {
   const byAuthor = new Map();
-  for (const item of merged) {
-    const author = item.user;
-    if (author?.type !== "User" || !humanLogin(author.login)) continue;
+  for (const item of items) {
+    const author = item.user || item.author;
+    if ((author?.type !== "User" && author?.__typename !== "User") || !humanLogin(author.login)) continue;
     const key = author.login.toLowerCase();
+    const date = item.mergedAt || item.created_at || item.createdAt;
     const previous = byAuthor.get(key);
-    if (!previous || item.mergedAt < previous.mergedAt) byAuthor.set(key, item);
+    if (!previous || date < previous.date) byAuthor.set(key, { ...item, date, login: author.login });
   }
-  const items = [...byAuthor.values()];
+  const uniqueItems = [...byAuthor.values()];
   const result = [];
-  for (let start = 0; start < items.length; start += 20) {
-    const batch = items.slice(start, start + 20);
+  for (let start = 0; start < uniqueItems.length; start += 20) {
+    const batch = uniqueItems.slice(start, start + 20);
     const definitions = batch.map((_, i) => `$q${i}: String!`).join(", ");
-    const fields = batch.map((_, i) => `prior${i}: search(query: $q${i}, type: ISSUE, first: 1) { issueCount }`).join("\n");
-    const variables = Object.fromEntries(batch.map((item, i) => [`q${i}`,
-      `repo:${owner}/${repo} is:pr is:merged base:${defaultBranch} author:${item.user.login} merged:<${window.start.toISOString()}`]));
+    const countField = type === "DISCUSSION" ? "discussionCount" : "issueCount";
+    const fields = batch.map((_, i) => `prior${i}: search(query: $q${i}, type: ${type}, first: 1) { ${countField} }`).join("\n");
+    const variables = Object.fromEntries(batch.map((item, i) => [`q${i}`, queryFn(item)]));
     const history = await octokit.graphql(`query(${definitions}) { ${fields} }`, variables);
     for (const [i, item] of batch.entries()) {
-      const count = history[`prior${i}`]?.issueCount;
-      if (!Number.isInteger(count)) throw new Error("First merged PR could not be verified.");
-      if (count === 0) result.push({ login: item.user.login, url: sourceUrl(item.html_url) });
+      const count = history[`prior${i}`]?.[countField];
+      if (!Number.isInteger(count)) throw new Error("First-time author could not be verified.");
+      if (count === 0) result.push({ login: item.login, url: sourceUrl(item.html_url || item.url) });
     }
   }
   return result;
@@ -388,7 +389,17 @@ async function collectGithub(octokit, window, warnings, notes = []) {
     }));
   }
   const merged = pulls.filter(item => inWindow(item.mergedAt, window));
-  const contributors = await settled("First-time contributors", () => firstContributors(octokit, merged, window, meta.default_branch));
+  const contributors = await settled("First-time contributors", () => firstTimeAuthors(octokit, merged, "ISSUE",
+    item => `repo:${owner}/${repo} is:pr is:merged base:${meta.default_branch} author:${item.login} merged:<${window.start.toISOString()}`));
+  
+  const newIssues = activeIssues.filter(item => !item.pull_request && inWindow(item.created_at, window));
+  const firstIssueOpeners = await settled("First-time issue openers", () => firstTimeAuthors(octokit, newIssues, "ISSUE",
+    item => `repo:${owner}/${repo} is:issue author:${item.login} created:<${window.start.toISOString()}`));
+    
+  const newDiscussions = discussions.filter(item => item.number !== introductionsThread && inWindow(item.createdAt, window));
+  const firstDiscussionOpeners = await settled("First-time discussion openers", () => firstTimeAuthors(octokit, newDiscussions, "DISCUSSION",
+    item => `repo:${owner}/${repo} author:${item.login} created:<${window.start.toISOString()}`));
+
   const released = releases.filter(item => !item.draft && item.published_at && +new Date(item.published_at) < +window.end);
   if (released.length) {
     const prNumbers = new Set(merged.map(item => item.number));
@@ -424,7 +435,7 @@ async function collectGithub(octokit, window, warnings, notes = []) {
     inWindow(item.commit.committer?.date, window));
   possibleCommits.sort((a, b) => signal({ title: b.commit.message }) - signal({ title: a.commit.message }));
   for (const item of possibleCommits.slice(0, 20)) {
-    if (candidates.changes.length >= 3) break;
+    if (candidates.changes.length >= 5) break;
     const associated = await settled(`Commit ${item.sha.slice(0, 7)}`, async () => {
       const { data } = await octokit.rest.repos.listPullRequestsAssociatedWithCommit({ ...args, commit_sha: item.sha });
       return [data];
@@ -435,11 +446,11 @@ async function collectGithub(octokit, window, warnings, notes = []) {
       status: "Landed on the default branch; release not confirmed",
     }));
   }
-  if (candidates.changes.length < 3 && possibleCommits.length > 20) {
+  if (candidates.changes.length < 5 && possibleCommits.length > 20) {
     notes.push("Direct commit review limited to the top 20 candidates.");
   }
   candidates.changes.sort(rank);
-  for (const item of candidates.changes.slice(0, 3)) {
+  for (const item of candidates.changes.slice(0, 5)) {
     for (const link of item.links || []) linkedIssues.add(link);
   }
   for (const item of helpIssues) {
@@ -453,7 +464,7 @@ async function collectGithub(octokit, window, warnings, notes = []) {
     }));
   }
   candidates.invitations.sort(rank);
-  const invited = new Set(candidates.invitations.slice(0, 2).map(item => item.url));
+  const invited = new Set(candidates.invitations.slice(0, 5).map(item => item.url));
   const threads = discussions.filter(item => item.number !== introductionsThread).map(item => ({
     ...item, html_url: item.url, labels: item.labels.nodes, user: item.author, discussion: true,
   })).concat(activeIssues.filter(item =>
@@ -555,8 +566,9 @@ async function collectGithub(octokit, window, warnings, notes = []) {
     }));
   }
   candidates.conversations.sort(rank);
-  return { changes: candidates.changes.slice(0, 3), conversations: candidates.conversations.slice(0, 2),
-    invitations: candidates.invitations.slice(0, 2), introductions, contributors };
+  return { changes: candidates.changes.slice(0, 5), conversations: candidates.conversations.slice(0, 5),
+    invitations: candidates.invitations.slice(0, 5), introductions, contributors,
+    firstIssueOpeners, firstDiscussionOpeners };
 }
 
 function eventDate(event) {
@@ -581,6 +593,8 @@ function draftIssue(month, data, events, posts = []) {
   const welcome = new Map();
   for (const [label, entries] of [
     ["First merged FIMS PR", data.contributors || []],
+    ["First FIMS issue", data.firstIssueOpeners || []],
+    ["First FIMS discussion", data.firstDiscussionOpeners || []],
     ["Introduction", data.introductions || []],
   ]) {
     for (const entry of entries) {
