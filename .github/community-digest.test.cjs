@@ -45,7 +45,7 @@ test("calendar expands recurrence, honors overrides and cancellations, and exclu
 
 test("the human-written community note leads the issue and is required for final export", () => {
   const issue = draftIssue("2026-03", empty, []);
-  const preview = renderIssue(issue, true);
+  const preview = renderIssue(issue, "preview");
   assert.match(preview.html, /From the FIMS community[\s\S]*Editor to fill in[\s\S]*Upcoming events/);
   assert.match(preview.text, /Editor to fill in/);
   assert.doesNotMatch(preview.html, /Community corner|Software and documentation|On the FIMS blog|Welcome to FIMS/);
@@ -60,6 +60,15 @@ test("the human-written community note leads the issue and is required for final
   assert.doesNotMatch(final.html, /Community corner|Software and documentation|Editorial preview|Editor to fill in/);
   assert.match(final.html, /href="{{ unsubscribe }}"/);
   assert.match(final.text, /View the FIMS community calendar \(https:/);
+});
+
+test("the Brevo draft includes a replaceable opening and the campaign unsubscribe link", () => {
+  const issue = draftIssue("2026-03", empty, []);
+  const { html } = renderIssue(issue, "brevo-draft");
+  assert.match(html, /From the FIMS community<\/h2>\s*<p[^>]*>\[Replace this with your community note before sending\.\]<\/p>/);
+  assert.match(html, /<a href="{{ unsubscribe }}"[^>]*>Unsubscribe<\/a>/);
+  assert.match(html, /Upcoming events/);
+  assert.doesNotMatch(html, /Editorial preview|Editor to fill in|Unsubscribe link added in Brevo/);
 });
 
 test("blog section links every published post in the reporting month", () => {

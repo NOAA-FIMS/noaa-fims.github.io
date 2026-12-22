@@ -605,14 +605,16 @@ function draftIssue(month, data, events, posts = []) {
   ].join("\n\n") + "\n";
 }
 
-function renderIssue(markdown, preview = false) {
+function renderIssue(markdown, mode = "final") {
+  const preview = mode === "preview";
+  const final = !preview && mode !== "brevo-draft";
   const [subjectLine, previewLine, ...body] = markdown.split(/\r?\n/);
   const subject = subjectLine.match(/^Subject: (.+)$/)?.[1]?.trim();
   const preheader = previewLine?.match(/^Preview: (.+)$/)?.[1]?.trim();
   if (!subject || !preheader || !body.some(line => line === "# Around FIMS")) {
     throw new Error("Expected Subject, Preview, and an Around FIMS heading.");
   }
-  if (!preview && /\b(?:TODO|TBD|EDITOR NOTE)\b|\[(?:add|replace|verify|editor|insert)\b/i.test(markdown)) {
+  if (final && /\b(?:TODO|TBD|EDITOR NOTE)\b|\[(?:add|replace|verify|editor|insert)\b/i.test(markdown)) {
     throw new Error("Remove editorial placeholders before final rendering.");
   }
   const tokens = md.parse(body.join("\n"), {});
@@ -639,13 +641,15 @@ function renderIssue(markdown, preview = false) {
   const hasNote = note?.tokens.some((token, i) => token.type === "inline" &&
     note.tokens[i - 1]?.type === "paragraph_open" &&
     token.content.replace(/<!--[\s\S]*?-->/g, "").trim());
-  if (!preview && !hasNote) {
+  if (final && !hasNote) {
     throw new Error(`Write a community note under "${sections[0]}" before exporting the final newsletter.`);
   }
-  const notePrompt = "Write a short note here about the people behind FIMS: a community win, a member story, a thank-you, or one question for readers.";
+  const notePrompt = preview
+    ? "**Editor to fill in.** Write a short note here about the people behind FIMS: a community win, a member story, a thank-you, or one question for readers."
+    : "[Replace this with your community note before sending.]";
   const noteContent = hasNote ? note : {
     heading: sections[0],
-    tokens: md.parse(`## ${sections[0]}\n\n**Editor to fill in.** ${notePrompt}`, {}),
+    tokens: md.parse(`## ${sections[0]}\n\n${notePrompt}`, {}),
   };
   const orderedBlocks = [noteContent, ...bodyBlocks.filter(block => block !== note)];
   const styles = {
@@ -786,7 +790,8 @@ async function main() {
           url, questionUrl: question?.url, updateUrl: update?.url, followUps, login, published,
         }))])),
     }, null, 2) + "\n"),
-    output(values.out, renderIssue(issue, true), "preview"),
+    output(values.out, renderIssue(issue, "preview"), "preview"),
+    fs.writeFile(path.join(values.out, "brevo-draft.html"), renderIssue(issue, "brevo-draft").html),
   ]);
   if (warnings.length) {
     for (const warning of warnings) console.warn(warning);
