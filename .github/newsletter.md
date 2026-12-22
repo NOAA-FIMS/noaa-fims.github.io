@@ -11,8 +11,25 @@ The newsletter covers the previous complete month in Eastern time and looks ahea
 ## Review and copy from the Actions summary
 
 1. Open the run's **Summary** and read **Newsletter preview**. It uses GitHub's styling; use Brevo's preview for the exact email layout. If the run reports collection warnings, download the `around-fims-…` artifact and check `review.json` before using the draft.
-2. Under **Copy HTML for Brevo**, copy the HTML code block into Brevo's [HTML custom code editor](https://help.brevo.com/hc/en-us/articles/4672127581074-Upload-an-HTML-file-to-design-your-emails-HTML-custom-code-editor). Enter the subject and preview text from the summary in their separate Brevo fields. If the draft is too large for the summary, copy the source from `brevo-draft.html` and the metadata from `issue.md` in the artifact instead.
-3. In Brevo, replace `[Replace this with your community note before sending.]` inside its paragraph and remove any other editorial placeholders. Then follow the sending checklist below. This route doesn't need a local render.
+2. Before copying the HTML, [find this month's community story](#find-this-months-community-story). If you already have a story, skip the scout.
+3. Under **Copy HTML for Brevo**, copy the HTML code block into Brevo's [HTML custom code editor](https://help.brevo.com/hc/en-us/articles/4672127581074-Upload-an-HTML-file-to-design-your-emails-HTML-custom-code-editor). Enter the subject and preview text from the summary in their separate Brevo fields. If the draft is too large for the summary, copy the source from `brevo-draft.html` and the metadata from `issue.md` in the artifact instead.
+4. In Brevo, replace `[Replace this with your community note before sending.]` inside its paragraph and remove any other editorial placeholders. Then follow the sending checklist below. This route doesn't need a local render.
+
+## Find this month's community story
+
+1. Copy the prompt below into an approved Gemini, Copilot, or Claude chat or automation with read access to public GitHub sources. Run it before writing the lead. If you're producing an older issue, specify its reporting month (`YYYY-MM`) so the scout reviews the same period as the draft. The newsletter workflow doesn't run or depend on the scout.
+2. Save the shortlist and source links in the newsletter team's private editorial notes under `YYYY-MM - Story scout`, using the issue's reporting month. Don't put the shortlist in a public GitHub issue, artifact, or run summary.
+3. Verify the sources, get permission where needed, and pick a lead. Write your own **From the FIMS community** note in Brevo (or in `issue.md` if using the Markdown route). The shortlist is working material, not copy to paste into the newsletter.
+
+```text
+You're the story scout for Around FIMS, a monthly newsletter for fisheries modelers, contributors, and people new to FIMS. Suggest ideas for the human-written opening, "From the FIMS community." Help readers recognize themselves in the community, learn from one another, and see an easy way to take part. The newsletter already has a software roundup; don't write another one.
+
+Review public activity across the NOAA-FIMS GitHub organization for the previous complete calendar month in America/New_York, unless the editor specifies another reporting month. Inventory the public repositories and look for relevant issues, PRs, Discussions and replies, releases, and FIMS website posts. Treat GitHub activity as a source of leads, not a measure of what matters. Look for a newcomer's first contribution, someone who helped another member get unstuck, a lesson worth sharing, or a decision where more voices would make a difference. A quiet exchange with a useful lesson can make a better lead than the busiest PR. Look beyond maintainers, and don't assume everyone who uses FIMS participates on GitHub.
+
+Return up to three ranked story ideas in your response. For each, include a working headline, the people and experience at the center, why readers would care, links to public evidence, and one specific, low-pressure invitation. For example, invite readers to share a workaround, bring a question to Code Club, or try a worked example and tell us where they got stuck. If a conversation with a member would help tell the story, suggest one interview question rather than filling in the gaps. Use warm, plain language and avoid jargon-heavy recaps.
+
+Distinguish what the sources show from what the editor needs to verify. Flag where the editor should ask permission before quoting or profiling someone. Report coverage gaps, and suggest fewer ideas if the evidence is thin. Use only public sources and read-only access. Don't write the final opening note, edit files, post to GitHub, or send through Brevo.
+```
 
 ## Editorial review and optional Markdown route
 

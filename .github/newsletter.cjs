@@ -743,7 +743,7 @@ ${preview ? '<tr><td style="padding:9px 22px;background:#fdebd3;color:#573301;fo
   };
 }
 
-function runSummary(issue, preview, brevo, warnings) {
+function runSummary(issue, preview, brevo, warnings, revision) {
   function codeBlock(text, language) {
     let length = 3;
     for (const match of text.matchAll(/`+/g)) length = Math.max(length, match[0].length + 1);
@@ -751,15 +751,17 @@ function runSummary(issue, preview, brevo, warnings) {
     return `${fence}${language}\n${text.endsWith("\n") ? text : `${text}\n`}${fence}\n`;
   }
   const advisory = warnings.length ? "**Collection warnings:** Review `review.json` in the artifact before using this draft.\n\n" : "";
+  const ref = /^[a-f0-9]{40}$/i.test(revision) ? revision : "HEAD";
+  const storyScout = `[Before you paste into Brevo, use this prompt to generate ideas for this month's community story!](https://github.com/NOAA-FIMS/noaa-fims.github.io/blob/${ref}/.github/newsletter.md#find-this-months-community-story)\n\n`;
   const metadata = issue.split(/\r?\n/, 2).join("\n");
   const article = preview.contentHtml.replace(/ style="[^"]*"/g, "")
     .replace(/<(\/?)h([1-3])>/g, (_, close, level) => `<${close}h${Number(level) + 2}>`);
   const summary = `## Newsletter preview\n\n${advisory}**Editorial draft.** Shown with GitHub styling, not the Brevo layout.\n\n` +
-    `<div>\n${article}</div>\n\n` +
+    `<div>\n${article}</div>\n\n` + storyScout +
     "## Copy HTML for Brevo\n\nPaste the HTML source into Brevo's **HTML custom code** editor. Replace `[Replace this with your community note before sending.]` there and enter the subject and preview text in their separate fields.\n\n" +
     codeBlock(metadata, "text") + "\n" + codeBlock(brevo.html, "html");
   return Buffer.byteLength(summary) < 1024 * 1024 ? summary
-    : `## FIMS Newsletter\n\n${advisory}The draft is too large for the run summary. Use \`preview.html\`, \`brevo-draft.html\`, and \`issue.md\` in the artifact.\n`;
+    : `## FIMS Newsletter\n\n${advisory}${storyScout}The draft is too large for the run summary. Use \`preview.html\`, \`brevo-draft.html\`, and \`issue.md\` in the artifact.\n`;
 }
 
 async function output(dir, rendered, filename) {
@@ -818,7 +820,7 @@ async function main() {
     fs.writeFile(path.join(values.out, "brevo-draft.html"), brevo.html),
   ]);
   if (process.env.GITHUB_STEP_SUMMARY) {
-    await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, runSummary(issue, preview, brevo, warnings));
+    await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, runSummary(issue, preview, brevo, warnings, process.env.GITHUB_SHA));
   }
   if (warnings.length) {
     for (const warning of warnings) console.warn(warning);
