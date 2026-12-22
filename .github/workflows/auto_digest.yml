@@ -1,4 +1,4 @@
-name: FIMS community digest
+name: FIMS newsletter
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: fims-community-digest
+  group: fims-newsletter
   cancel-in-progress: false
 
 jobs:
@@ -42,21 +42,21 @@ jobs:
       - name: Gather evidence and draft the issue
         env:
           GH_TOKEN: ${{ secrets.DIGEST_READ_TOKEN }}
-          DIGEST_MONTH: ${{ inputs.month }}
-          DIGEST_SEND_DATE: ${{ inputs.send_date }}
+          NEWSLETTER_MONTH: ${{ inputs.month }}
+          NEWSLETTER_SEND_DATE: ${{ inputs.send_date }}
         run: |
-          node .github/community-digest.cjs collect --month "$DIGEST_MONTH" --send-date "$DIGEST_SEND_DATE"
+          node .github/newsletter.cjs collect --month "$NEWSLETTER_MONTH" --send-date "$NEWSLETTER_SEND_DATE"
 
       - name: Read reporting month
         id: report
-        if: ${{ !cancelled() && hashFiles('digest-output/review.json') != '' }}
+        if: ${{ !cancelled() && hashFiles('newsletter-output/review.json') != '' }}
         run: |
-          node -p '"month=" + require("./digest-output/review.json").month' >> "$GITHUB_OUTPUT"
+          node -p '"month=" + require("./newsletter-output/review.json").month' >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.report.outputs.month != '' }}
         with:
           name: around-fims-${{ steps.report.outputs.month }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: digest-output/
+          path: newsletter-output/
           if-no-files-found: error
           retention-days: 30

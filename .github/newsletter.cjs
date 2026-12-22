@@ -1,0 +1,798 @@
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { parseArgs } = require("node:util");
+const { parseDocument, DomUtils } = require("htmlparser2");
+const MarkdownIt = require("markdown-it");
+const ical = require("node-ical");
+
+const zone = "America/New_York";
+const owner = "NOAA-FIMS";
+const repo = "FIMS";
+const calendarPage = "https://noaa-fims.github.io/about/calendar.html";
+const blogPage = "https://noaa-fims.github.io/blog/";
+const introductionsThread = 801;
+const calendarFeed = "https://calendar.google.com/calendar/ical/c_6eluv1h8o830k7vt8ctcs6ghto%40group.calendar.google.com/public/basic.ics";
+const sections = [
+  "From the FIMS community", "Get involved", "Software and documentation",
+  "From the discussions", "Community corner", "Upcoming events",
+];
+const md = new MarkdownIt({ html: false, linkify: false });
+const inWindow = (value, { start, end }) => value && Date.parse(value) >= +start && Date.parse(value) < +end;
+const escape = value => String(value).replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const markdownText = value => String(value).replace(/[!"#$%&'()*+,\-.\/:;<=>?@[\\\]^_`{|}~]/g, "\\$&");
+const dateOnly = date => new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+
+function localDate(date = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(date).map(({ type, value }) => [type, value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function day(value) {
+  const date = new Date(`${value}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(+date) ||
+      date.toISOString().slice(0, 10) !== value) {
+    throw new Error(`Invalid calendar date: ${value}`);
+  }
+  return date;
+}
+
+function localMidnight(value) {
+  const utc = +day(value);
+  const offset = new Intl.DateTimeFormat("en-US", {
+    timeZone: zone, hour: "numeric", timeZoneName: "longOffset",
+  }).formatToParts(new Date(utc)).find(part => part.type === "timeZoneName").value;
+  const start = new Date(`${value}T00:00:00${offset.slice(3)}`);
+  if (!Number.isFinite(+start)) throw new Error(`Could not resolve ${zone} midnight`);
+  return start;
+}
+
+function windows(month, sendDate, now = new Date()) {
+  const today = localDate(now);
+  const previous = day(`${today.slice(0, 7)}-01`);
+  previous.setUTCMonth(previous.getUTCMonth() - 1);
+  month ||= previous.toISOString().slice(0, 7);
+  if (month >= today.slice(0, 7)) throw new Error("Reporting month must be a complete past month.");
+  const next = day(`${month}-01`);
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  const tomorrow = day(sendDate || today);
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 30);
+  return {
+    month,
+    github: { start: localMidnight(`${month}-01`), end: localMidnight(next.toISOString().slice(0, 10)) },
+    calendar: {
+      start: localMidnight(sendDate || today),
+      end: localMidnight(tomorrow.toISOString().slice(0, 10)),
+    },
+  };
+}
+
+function calendarEvents(body, window) {
+  if (!/^BEGIN:VCALENDAR\r?$/m.test(body) || !/^END:VCALENDAR\r?$/m.test(body)) {
+    throw new Error("Expected a complete iCalendar feed.");
+  }
+  const allowed = new Set(["FIMS Code Club"]);
+  const events = new Map();
+  for (const event of Object.values(ical.sync.parseICS(body))) {
+    if (event.type !== "VEVENT" || !event.start || event.status === "CANCELLED" ||
+        ["PRIVATE", "CONFIDENTIAL"].includes(event.class) ||
+        (!allowed.has(event.summary) && !Object.values(event.recurrences || {}).some(
+          occurrence => allowed.has(occurrence.summary)))) continue;
+    for (const occurrence of ical.expandRecurringEvent(event, {
+      from: new Date(+window.start - 86400000), to: new Date(+window.end + 86400000), expandOngoing: true,
+    })) {
+      const source = occurrence.event;
+      if (!allowed.has(occurrence.summary) || source?.status === "CANCELLED" ||
+          ["PRIVATE", "CONFIDENTIAL"].includes(source?.class)) continue;
+      const allDay = occurrence.isFullDay;
+      const start = allDay ? dateOnly(occurrence.start) : occurrence.start;
+      const end = occurrence.end ? (allDay ? dateOnly(occurrence.end) : occurrence.end) : start;
+      const startDate = allDay ? start.toISOString().slice(0, 10) : localDate(start);
+      const endDate = allDay ? end.toISOString().slice(0, 10) : localDate(end);
+      const within = allDay
+        ? startDate < localDate(window.end) &&
+          (startDate >= localDate(window.start) || endDate > localDate(window.start))
+        : +start < +window.end && (+start >= +window.start || +end > +window.start);
+      if (within) events.set(`${occurrence.summary}:${start.toISOString()}`, { title: occurrence.summary, start, allDay });
+    }
+  }
+  return [...events.values()].sort((a, b) => a.start - b.start);
+}
+
+async function fetchCalendar(window) {
+  const response = await fetch(calendarFeed, { signal: AbortSignal.timeout(15000), redirect: "error" });
+  if (!response.ok) throw new Error(`Calendar HTTP ${response.status}`);
+  const text = await response.text();
+  if (text.length > 10_000_000) throw new Error("Calendar feed exceeds the size limit.");
+  return calendarEvents(text, window);
+}
+
+function blogPosts(html, month) {
+  const hasClass = name => node => node.attribs?.class?.split(/\s+/).includes(name);
+  const doc = parseDocument(html);
+  const listing = DomUtils.findOne(hasClass("quarto-listing"), doc.children);
+  const cards = listing ? DomUtils.findAll(hasClass("quarto-post"), listing.children) : [];
+  if (!cards.length) throw new Error("Published Quarto blog listing was not found.");
+  const posts = new Map();
+  for (const card of cards) {
+    const date = new Date(Number(card.attribs["data-listing-date-sort"] || NaN));
+    if (!Number.isFinite(+date)) throw new Error("A published blog listing entry has no valid date.");
+    // Quarto encodes publication dates as UTC midnight, not an instant in the newsletter's time zone.
+    const published = date.toISOString().slice(0, 10);
+    if (!published.startsWith(`${month}-`)) continue;
+    const heading = DomUtils.findOne(hasClass("listing-title"), card.children);
+    const anchor = heading && DomUtils.findOne(node => node.name === "a", heading.children);
+    const title = anchor && DomUtils.textContent(anchor).replace(/\s+/g, " ").trim();
+    const url = new URL(anchor?.attribs.href || blogPage, blogPage);
+    if (!title || url.origin !== new URL(blogPage).origin || url.username || url.password ||
+        !url.pathname.startsWith("/blog/") || !url.pathname.endsWith(".html") || /[()<>]/.test(url.href)) {
+      throw new Error("A published blog post has no valid title or on-site URL.");
+    }
+    posts.set(url.href, { title, url: url.href, published });
+  }
+  return [...posts.values()].sort((a, b) => b.published.localeCompare(a.published) || a.title.localeCompare(b.title));
+}
+
+async function fetchBlog(month) {
+  const response = await fetch(blogPage, { signal: AbortSignal.timeout(15000), redirect: "error" });
+  if (!response.ok) throw new Error(`Blog HTTP ${response.status}`);
+  const html = await response.text();
+  if (html.length > 3_000_000) throw new Error("Blog listing exceeds the size limit.");
+  return blogPosts(html, month);
+}
+
+function sourceUrl(value) {
+  const url = new URL(value);
+  const pathname = url.pathname.toLowerCase();
+  const repositoryLink = pathname.startsWith(`/${owner.toLowerCase()}/${repo.toLowerCase()}/`);
+  const discussionLink = /^\/orgs\/noaa-fims\/discussions\/\d+$/.test(pathname);
+  if (url.origin !== "https://github.com" || url.username || url.password ||
+      !(repositoryLink || discussionLink) || /[()<>]/.test(value)) {
+    throw new Error("Unexpected FIMS source link.");
+  }
+  return url.href;
+}
+
+const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
+const humanTitle = title => title.replace(/^(?:feat|fix|docs|refactor|test|perf|build|chore)(?:\([^)]*\))?!?:\s*([a-z])?/i,
+  (_, letter = "") => letter.toUpperCase());
+
+function prose(body) {
+  const result = [];
+  let heading = "";
+  let type = "";
+  let quoted = 0;
+  for (const token of md.parse(String(body || "").replace(/<!--[\s\S]*?(?:-->|$)/g, ""), {})) {
+    if (token.type.startsWith("blockquote_")) quoted += token.nesting;
+    if (token.nesting === 1) type = token.type;
+    if (token.type !== "inline" || quoted) continue;
+    const text = token.children.map(child => {
+      if (["text", "code_inline"].includes(child.type)) return child.content;
+      return ["softbreak", "hardbreak"].includes(child.type) ? " " : "";
+    }).join("").replace(/\s+/g, " ").trim();
+    if (type === "heading_open") heading = text;
+    if (type !== "paragraph_open" || /^(?:\||\[)/.test(text) ||
+        /https?:|@|[<>]|(?:password|credential|token|secret|private key)/i.test(text)) continue;
+    let previous = "";
+    for (const { segment } of sentences.segment(text)) {
+      const line = segment.trim().replace(/^TL[; ]?DR\s*:\s*/i, "");
+      if (line.length >= 30 && line.length <= 260 && !/^(?:related to|closes|fixes #|stacked on|thanks|i['’]ve created this discussion)\b/i.test(line)) {
+        result.push({ line, heading, previous });
+      }
+      previous = line.length <= 180 ? line : "";
+    }
+  }
+  return result;
+}
+
+const readerImpact = /breaking change|breaks compatibility|incorrect|wrong|without an error|pitfall|projection|spawn|maturity|fecundity|recruitment|ageing error|age compositions|input data|model output|stock assessment/i;
+const rationale = /^(?:why\b|motivation\b|background\b|problem\b)/i;
+const internalCopy = /pointer|(?:testthat|gtest)::|test fixture|snapshot artifacts|CI workflow/i;
+const dependent = /^(?:they\b|it\b|its\b|this (?:would|will|also|means)|these\b|similar to\b|as noted\b|when the dropped\b)/i;
+const preferred = (items, score) => [...items].sort((a, b) => score(b) - score(a))[0];
+const excerpt = body => prose(body)[0]?.line || "";
+function softwareNote(body) {
+  const items = prose(body).flatMap(item => {
+    if (internalCopy.test(item.line) || /test|checklist/i.test(item.heading)) return [];
+    if (!dependent.test(item.line)) return [item];
+    if (!item.previous || dependent.test(item.previous) || internalCopy.test(item.previous) ||
+        item.previous.length + item.line.length > 325) return [];
+    return [{ ...item, line: `${item.previous} ${item.line}` }];
+  });
+  const score = item => Number(rationale.test(item.heading)) * 2 +
+    Number(/^(?:what\b|summary\b|feature\b)/i.test(item.heading)) * 2 +
+    Number(readerImpact.test(item.line)) * 3 +
+    Number(/\b(?:allows?|returns?|users?|can now|no longer|without an error)\b/i.test(item.line)) * 2 -
+    Number(/\bcould be\b.{0,30}\blater\b/i.test(item.line)) * 3 -
+    Number(/^(?:implements?|related to)\s+(?:the|#|discussion)/i.test(item.line));
+  return preferred(items, score)?.line || "";
+}
+
+const bots = /(?:\[bot\]|^dependabot$|^renovate$)/i;
+const humanLogin = login => /^[a-z\d](?:[a-z\d-]{0,38})$/i.test(login || "") && !bots.test(login);
+const maintenance = /^(?:bump |chore(?:\(|:)|ci(?:\(|:)|merge branch|refactor\((?:cspell|ci|build)\))/i;
+const help = new Set(["help wanted", "good first issue", "needs-testing", "needs-feedback"]);
+const topic = new Set(["status: needs discussion", "newsletter-feature"]);
+const labelNames = item => (item.labels || []).map(label => label.name?.toLowerCase());
+const signal = item => Number(readerImpact.test(item.title)) * 3 +
+  Number(/\b(?:migration|model|performance|interface|compatibility)\b/i.test(item.title));
+const editorialBoost = item => labelNames(item).includes("newsletter-feature") ? 8 : 0;
+const rank = (a, b) => b.score - a.score || a.url.localeCompare(b.url);
+
+async function firstIntroductions(octokit, window) {
+  const authors = new Map();
+  let after = null;
+  for (let page = 0; page < 10; page++) {
+    const result = await octokit.graphql(`query($owner: String!, $repo: String!, $number: Int!, $after: String) {
+      repository(owner: $owner, name: $repo) { discussion(number: $number) {
+        comments(first: 100, after: $after) {
+          pageInfo { hasNextPage endCursor }
+          nodes { createdAt url author { __typename login } }
+        }
+      } }
+    }`, { owner, repo, number: introductionsThread, after });
+    const { nodes, pageInfo } = result.repository.discussion.comments;
+    for (const { author, createdAt, url } of nodes) {
+      if (author?.__typename !== "User" || !humanLogin(author.login)) continue;
+      const key = author.login.toLowerCase();
+      const previous = authors.get(key);
+      if (!previous || Date.parse(createdAt) < Date.parse(previous.createdAt)) {
+        authors.set(key, { login: author.login, url: sourceUrl(url), createdAt });
+      }
+    }
+    if (!pageInfo.hasNextPage) return [...authors.values()].filter(item => inWindow(item.createdAt, window));
+    after = pageInfo.endCursor;
+  }
+  throw new Error("Introduction history is incomplete; first-time posters could not be verified.");
+}
+
+async function firstContributors(octokit, merged, window, defaultBranch) {
+  const byAuthor = new Map();
+  for (const item of merged) {
+    const author = item.user;
+    if (author?.type !== "User" || !humanLogin(author.login)) continue;
+    const key = author.login.toLowerCase();
+    const previous = byAuthor.get(key);
+    if (!previous || item.mergedAt < previous.mergedAt) byAuthor.set(key, item);
+  }
+  const items = [...byAuthor.values()];
+  const result = [];
+  for (let start = 0; start < items.length; start += 20) {
+    const batch = items.slice(start, start + 20);
+    const definitions = batch.map((_, i) => `$q${i}: String!`).join(", ");
+    const fields = batch.map((_, i) => `prior${i}: search(query: $q${i}, type: ISSUE, first: 1) { issueCount }`).join("\n");
+    const variables = Object.fromEntries(batch.map((item, i) => [`q${i}`,
+      `repo:${owner}/${repo} is:pr is:merged base:${defaultBranch} author:${item.user.login} merged:<${window.start.toISOString()}`]));
+    const history = await octokit.graphql(`query(${definitions}) { ${fields} }`, variables);
+    for (const [i, item] of batch.entries()) {
+      const count = history[`prior${i}`]?.issueCount;
+      if (!Number.isInteger(count)) throw new Error("First merged PR could not be verified.");
+      if (count === 0) result.push({ login: item.user.login, url: sourceUrl(item.html_url) });
+    }
+  }
+  return result;
+}
+
+async function collectGithub(octokit, window, warnings, notes = []) {
+  const args = { owner, repo };
+  const { data: meta } = await octokit.rest.repos.get(args);
+  if (meta.private) throw new Error("Refusing to collect a private repository.");
+  const since = window.start.toISOString();
+  const until = new Date(+window.end - 1).toISOString();
+  const queryRepo = `repo:${owner}/${repo}`;
+  const dates = `${since.slice(0, 10)}..${window.end.toISOString().slice(0, 10)}`;
+  const settled = async (label, run) => {
+    try { return await run(); }
+    catch (error) {
+      warnings.push(`${label} unavailable (${error.status ? `HTTP ${error.status}` : error.message}).`);
+      return [];
+    }
+  };
+  async function pages(method, params, label, stop = () => false) {
+    const items = [];
+    let page = 0;
+    for await (const response of octokit.paginate.iterator(method, { per_page: 100, ...params })) {
+      items.push(...response.data);
+      if (stop(response.data) || !/rel="next"/.test(response.headers.link || "")) return items;
+      if (++page === 10) {
+        warnings.push(`${label} is truncated at ${items.length} items.`);
+        return items;
+      }
+    }
+    return items;
+  }
+  const [releases, pulls, activeIssues, helpIssues, commits, discussions, introductions] = await Promise.all([
+    settled("Releases", () => pages(octokit.rest.repos.listReleases, args, "Releases")),
+    settled("Merged PRs", async () => {
+      const matches = await pages(octokit.rest.search.issuesAndPullRequests, {
+        q: `${queryRepo} is:pr is:merged merged:${dates} base:${meta.default_branch}`,
+      }, "Merged PR search");
+      for (let index = 0; index < matches.length; index += 50) {
+        const batch = matches.slice(index, index + 50);
+        const { nodes } = await octokit.graphql(`query($ids: [ID!]!) {
+          nodes(ids: $ids) { ... on PullRequest {
+            number mergedAt mergeCommit { oid }
+            closingIssuesReferences(first: 20) { nodes { url } pageInfo { hasNextPage } }
+            files(first: 15) { nodes { path } pageInfo { hasNextPage } }
+          } }
+        }`, { ids: batch.map(item => item.node_id) });
+        for (const [i, node] of nodes.entries()) {
+          if (!node?.mergedAt) throw new Error("Could not verify a merged pull request.");
+          Object.assign(batch[i], node);
+          if (node.closingIssuesReferences.pageInfo.hasNextPage) warnings.push(`PR #${node.number}: linked issues truncated.`);
+        }
+      }
+      return matches;
+    }),
+    settled("Issues", () => pages(octokit.rest.search.issuesAndPullRequests, {
+      q: `${queryRepo} is:issue updated:${dates}`, sort: "updated", order: "desc",
+    }, "Issue activity search")),
+    settled("Help requests", async () => {
+      const results = [];
+      for (const label of help) {
+        results.push(...await pages(octokit.rest.issues.listForRepo, {
+          ...args, labels: label, state: "open", sort: "updated", direction: "desc",
+        }, `Open issues labeled ${label}`));
+      }
+      return [...new Map(results.map(item => [item.id, item])).values()];
+    }),
+    settled("Commits", () => pages(octokit.rest.repos.listCommits, {
+      ...args, sha: meta.default_branch, since, until,
+    }, "Default-branch commits")),
+    settled("Discussions", async () => {
+      if (!meta.has_discussions) {
+        warnings.push("GitHub Discussions is disabled.");
+        return [];
+      }
+      const items = [];
+      let after = null;
+      for (let page = 0; page < 10; page++) {
+        const result = await octokit.graphql(`query($owner: String!, $repo: String!, $after: String) {
+          repository(owner: $owner, name: $repo) {
+            discussions(first: 50, after: $after, orderBy: {field: UPDATED_AT, direction: DESC}) {
+              pageInfo { hasNextPage endCursor }
+              nodes { number url title body updatedAt createdAt closed author { login }
+                labels(first: 25) { nodes { name } }
+                comments { totalCount }
+                answer { body url createdAt updatedAt }
+              }
+            }
+          }
+        }`, { ...args, after });
+        const connection = result.repository.discussions;
+        items.push(...connection.nodes.filter(item => inWindow(item.updatedAt, window) || inWindow(item.createdAt, window)));
+        if (!connection.pageInfo.hasNextPage ||
+            Date.parse(connection.nodes.at(-1)?.updatedAt) < +window.start) return items;
+        after = connection.pageInfo.endCursor;
+      }
+      warnings.push("Discussion search is truncated at 500 items.");
+      return items;
+    }),
+    meta.has_discussions ? settled("Introductions", () => firstIntroductions(octokit, window)) : [],
+  ]);
+  const candidates = { changes: [], conversations: [], invitations: [] };
+  const story = (item, url, fields = {}) => ({
+    title: humanTitle(item.title), url: sourceUrl(url), note: excerpt(item.body), score: signal(item), ...fields,
+  });
+  const covered = new Set();
+  const featuredReleases = releases.filter(r => !r.draft && inWindow(r.published_at, window))
+    .sort((a, b) => Number(a.prerelease) - Number(b.prerelease) || b.published_at.localeCompare(a.published_at))
+    .slice(0, 3);
+  for (const release of featuredReleases) {
+    const mentions = String(release.body || "").matchAll(/(?:github\.com\/NOAA-FIMS\/FIMS\/pull\/|#)(\d+)/gi);
+    for (const [, number] of mentions) covered.add(Number(number));
+    candidates.changes.push(story({ ...release, title: release.name || release.tag_name }, release.html_url, {
+      status: release.prerelease ? "Pre-release" : "Released", score: release.prerelease ? 10 : 20,
+    }));
+  }
+  const merged = pulls.filter(item => inWindow(item.mergedAt, window));
+  const contributors = await settled("First-time contributors", () => firstContributors(octokit, merged, window, meta.default_branch));
+  const released = releases.filter(item => !item.draft && item.published_at && +new Date(item.published_at) < +window.end);
+  if (released.length) {
+    const prNumbers = new Set(merged.map(item => item.number));
+    for (const release of released) {
+      for (const [, number] of String(release.body || "").matchAll(/(?:github\.com\/NOAA-FIMS\/FIMS\/pull\/|#)(\d+)/gi)) {
+        if (prNumbers.has(Number(number))) covered.add(Number(number));
+      }
+    }
+  }
+  const linkedIssues = new Set();
+  for (const item of merged) {
+    if (covered.has(item.number)) {
+      for (const linked of item.closingIssuesReferences.nodes) linkedIssues.add(linked.url);
+      continue;
+    }
+    if (bots.test(item.user?.login || "") || maintenance.test(item.title)) continue;
+    const paths = item.files?.nodes || [];
+    if (!editorialBoost(item) && (paths.length && !item.files.pageInfo.hasNextPage &&
+        paths.every(file => /^(?:tests?\/|\.github\/)/i.test(file.path)) ||
+        /^(?:fix|refactor|docs)\([^)]*\btests?\b/i.test(item.title))) continue;
+    const note = softwareNote(item.body);
+    candidates.changes.push(story(item, item.html_url, {
+      status: "Merged into development",
+      note,
+      score: signal(item) + 4 + editorialBoost(item) + Number(readerImpact.test(note)) * 3 +
+        Number(/^(?:feat|fix)[(:]/i.test(item.title)) * 2,
+      links: item.closingIssuesReferences.nodes.map(linked => linked.url),
+    }));
+  }
+  const mergedShas = new Set(merged.map(item => item.mergeCommit?.oid));
+  const possibleCommits = commits.filter(item => !mergedShas.has(item.sha) &&
+    !maintenance.test(item.commit.message) && !bots.test(item.author?.login || "") &&
+    inWindow(item.commit.committer?.date, window));
+  possibleCommits.sort((a, b) => signal({ title: b.commit.message }) - signal({ title: a.commit.message }));
+  for (const item of possibleCommits.slice(0, 20)) {
+    if (candidates.changes.length >= 3) break;
+    const associated = await settled(`Commit ${item.sha.slice(0, 7)}`, async () => {
+      const { data } = await octokit.rest.repos.listPullRequestsAssociatedWithCommit({ ...args, commit_sha: item.sha });
+      return [data];
+    });
+    if (!associated.length || associated[0].length) continue;
+    const [title, ...body] = item.commit.message.split(/\r?\n/);
+    candidates.changes.push(story({ title, body: body.join("\n") }, item.html_url, {
+      status: "Landed on the default branch; release not confirmed",
+    }));
+  }
+  if (candidates.changes.length < 3 && possibleCommits.length > 20) {
+    notes.push("Direct commit review limited to the top 20 candidates.");
+  }
+  candidates.changes.sort(rank);
+  for (const item of candidates.changes.slice(0, 3)) {
+    for (const link of item.links || []) linkedIssues.add(link);
+  }
+  for (const item of helpIssues) {
+    if (item.pull_request || item.assignee || item.assignees?.length || item.state !== "open" ||
+        linkedIssues.has(item.html_url) || item.locked || bots.test(item.user?.login || "")) continue;
+    candidates.invitations.push(story(item, item.html_url, {
+      status: labelNames(item).includes("good first issue") ? "Good first issue" : "Open request",
+      note: softwareNote(item.body),
+      action: "Comment on the issue if you can help.",
+      score: signal(item) + editorialBoost(item),
+    }));
+  }
+  candidates.invitations.sort(rank);
+  const invited = new Set(candidates.invitations.slice(0, 2).map(item => item.url));
+  const threads = discussions.filter(item => item.number !== introductionsThread).map(item => ({
+    ...item, html_url: item.url, labels: item.labels.nodes, user: item.author, discussion: true,
+  })).concat(activeIssues.filter(item =>
+    !item.pull_request && !linkedIssues.has(item.html_url) && !invited.has(item.html_url) &&
+    inWindow(item.updated_at, window) && (labelNames(item).some(label => topic.has(label)) || item.comments > 0)));
+  const threadPriority = item => signal(item) + editorialBoost(item) + Number(Boolean(item.answer)) * 3 +
+    Math.min(3, item.comments?.totalCount ?? item.comments ?? 0);
+  threads.sort((a, b) => threadPriority(b) - threadPriority(a) || a.html_url.localeCompare(b.html_url));
+  const pullByNumber = new Map(merged.map(item => [item.number, {
+    title: item.title, html_url: item.html_url, created_at: item.created_at, merged_at: item.mergedAt,
+  }]));
+  if (threads.length > 15) notes.push("Conversation review limited to the top 15 candidates.");
+  for (const item of threads.slice(0, 15)) {
+    if (bots.test(item.user?.login || "")) continue;
+    const updates = await settled(`Conversation #${item.number} comments`, async () => {
+      if (!item.discussion) {
+        return pages(octokit.rest.issues.listComments, { ...args, issue_number: item.number, since }, "Issue comments");
+      }
+      const result = await octokit.graphql(`query($owner: String!, $repo: String!, $number: Int!) {
+        repository(owner: $owner, name: $repo) { discussion(number: $number) {
+          comments(last: 20) { pageInfo { hasPreviousPage } nodes {
+            body url createdAt updatedAt authorAssociation author { login }
+            replies(last: 10) { pageInfo { hasPreviousPage } nodes {
+              body url createdAt updatedAt authorAssociation author { login }
+            } }
+          } }
+        } }
+      }`, { ...args, number: item.number });
+      const comments = result.repository.discussion.comments;
+      if (comments.pageInfo.hasPreviousPage || comments.nodes.some(c => c.replies.pageInfo.hasPreviousPage)) {
+        notes.push(`Discussion #${item.number}: older comments or replies were not retrieved.`);
+      }
+      return comments.nodes.flatMap(comment => [comment, ...comment.replies.nodes]);
+    });
+    const answer = item.answer && inWindow(item.answer.createdAt, window) && +new Date(item.answer.updatedAt) < +window.end
+      ? item.answer : null;
+    const comments = updates.filter(comment => inWindow(comment.createdAt || comment.created_at, window) &&
+      +new Date(comment.updatedAt || comment.updated_at) < +window.end &&
+      !bots.test((comment.author || comment.user)?.login || ""));
+    const opening = +new Date(item.updatedAt || item.updated_at) < +window.end ? item.body : "";
+    if (!comments.length && !(inWindow(item.createdAt || item.created_at, window) && opening) && !answer) continue;
+    const evidence = comment => prose(comment.body).map(({ line }) => ({
+      line, url: sourceUrl(comment.html_url || comment.url),
+    }));
+    const statements = comments.flatMap(evidence);
+    const questionScore = ({ line }) => Number(readerImpact.test(line)) * 3 +
+      Number(/^(?:can|could|should|how|what|when|which|why|do we)\b/i.test(line)) * 2;
+    const question = preferred(statements.filter(({ line }) => line.endsWith("?")), questionScore);
+    const followUps = [];
+    const checked = new Set();
+    for (const comment of comments) {
+      const progress = String(comment.body || "").split(/\r?\n/).filter(line =>
+        !/^\s*>/.test(line) && /\b(?:done in|implemented (?:in|by)|merged (?:in|as)|opened|pull requests?)\b/i.test(line));
+      for (const line of progress) {
+        const refs = line.matchAll(/(?:https:\/\/github\.com\/NOAA-FIMS\/FIMS\/pull\/|(?<![\w/])#)(\d+)/gi);
+        for (const [, ref] of refs) {
+          const number = Number(ref);
+          if (checked.has(number)) continue;
+          checked.add(number);
+          if (!pullByNumber.has(number)) {
+            try {
+              const { data } = await octokit.rest.pulls.get({ ...args, pull_number: number });
+              pullByNumber.set(number, data);
+            } catch (error) {
+              if (error.status !== 404) warnings.push(`Could not check follow-up PR #${number} (HTTP ${error.status || "unknown"}).`);
+              pullByNumber.set(number, null);
+            }
+          }
+          const pull = pullByNumber.get(number);
+          if (pull && +new Date(pull.created_at) < +window.end &&
+              (inWindow(pull.created_at, window) || inWindow(pull.merged_at, window))) {
+            followUps.push({
+              number, title: humanTitle(pull.title), url: sourceUrl(pull.html_url),
+              status: pull.merged_at && +new Date(pull.merged_at) < +window.end ? "Merged" : "Proposed",
+            });
+          }
+          if (followUps.length === 2 || checked.size === 4) break;
+        }
+        if (followUps.length === 2 || checked.size === 4) break;
+      }
+      if (followUps.length === 2 || checked.size === 4) break;
+    }
+    const proposalPattern = /\b(?:propos(?:e|al)|suggest|prefer|recommend|instead|trade.off|should|it makes sense)\b/i;
+    const update = answer ? evidence(answer)[0] : preferred(statements.filter(({ line, url }) =>
+      url !== question?.url && !line.endsWith("?") && proposalPattern.test(line) && !dependent.test(line)), ({ line }) =>
+      Number(readerImpact.test(line)) * 3 + Number(/recommend|prefer|instead|trade.off/i.test(line)) * 2);
+    const people = new Set(comments.map(comment => (comment.author || comment.user)?.login).filter(Boolean));
+    if (!question && !update && !followUps.length &&
+        !(people.size >= 2 && editorialBoost(item))) continue;
+    candidates.conversations.push(story(item, item.html_url, {
+      score: signal(item) + editorialBoost(item) + Math.min(people.size, 3) +
+        Number(Boolean(question)) * 4 + Number(Boolean(update)) * 2 +
+        Number(Boolean(answer)) * 7 + followUps.length * 5,
+      note: question ? "" : excerpt(opening),
+      question,
+      update,
+      updateLabel: answer ? "Accepted answer" : "One proposal",
+      followUps,
+    }));
+  }
+  candidates.conversations.sort(rank);
+  return { changes: candidates.changes.slice(0, 3), conversations: candidates.conversations.slice(0, 2),
+    invitations: candidates.invitations.slice(0, 2), introductions, contributors };
+}
+
+function eventDate(event) {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: event.allDay ? "UTC" : zone, month: "long", day: "numeric",
+    ...(event.allDay ? {} : { hour: "numeric", minute: "2-digit", timeZoneName: "short" }),
+  }).format(event.start) + (event.allDay ? " (all day)" : "");
+}
+
+function draftIssue(month, data, events, posts = []) {
+  const monthName = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", year: "numeric" })
+    .format(day(`${month}-01`));
+  const evidenceLink = item => `[${markdownText(item.line)}](${item.url})`;
+  const story = item => [
+    `### [${markdownText(item.title)}](${item.url})`,
+    [item.status && `**${markdownText(item.status)}.**`, item.note && markdownText(item.note)].filter(Boolean).join(" "),
+    item.question && `**The question:** ${evidenceLink(item.question)}`,
+    item.update && `**${item.updateLabel}:** ${evidenceLink(item.update)}`,
+    item.followUps?.length && `**Follow-up:** ${item.followUps.map(pull => `${pull.status}: [${markdownText(pull.title)}](${pull.url})`).join("; ")}.`,
+    item.action && markdownText(item.action),
+  ].filter(Boolean).join("\n\n");
+  const welcome = new Map();
+  for (const [label, entries] of [
+    ["First merged FIMS PR", data.contributors || []],
+    ["Introduction", data.introductions || []],
+  ]) {
+    for (const entry of entries) {
+      const key = entry.login.toLowerCase();
+      if (!welcome.has(key)) welcome.set(key, { login: entry.login, links: [] });
+      welcome.get(key).links.push(`[${label}](${entry.url})`);
+    }
+  }
+  const welcomes = [...welcome.values()].sort((a, b) => a.login.localeCompare(b.login))
+    .map(entry => `- **${markdownText(entry.login)}** — ${entry.links.join(" · ")}`);
+  return [
+    `Subject: FIMS Newsletter | ${monthName}\nPreview: What changed, where to weigh in, and what's coming up.`,
+    "# FIMS Newsletter", markdownText(monthName), `## ${sections[0]}`,
+    [`## ${sections[2]}`, ...data.changes.map(story)].join("\n\n"),
+    ["## On the FIMS blog", ...posts.map(post => `- [${markdownText(post.title)}](${post.url})`)].join("\n\n"),
+    [`## ${sections[3]}`, ...data.conversations.map(story)].join("\n\n"),
+    [`## ${sections[1]}`, ...data.invitations.map(story)].join("\n\n"),
+    ["## Welcome to FIMS", ...welcomes].join("\n\n"),
+    `## ${sections[4]}`,
+    [`## ${sections[5]}`, ...events.map(e => `- **${markdownText(e.title)}** — ${markdownText(eventDate(e))}`),
+      `\n[View the FIMS community calendar](${calendarPage})`].join("\n"),
+  ].join("\n\n") + "\n";
+}
+
+function renderIssue(markdown, preview = false) {
+  const [subjectLine, previewLine, ...body] = markdown.split(/\r?\n/);
+  const subject = subjectLine.match(/^Subject: (.+)$/)?.[1]?.trim();
+  const preheader = previewLine?.match(/^Preview: (.+)$/)?.[1]?.trim();
+  if (!subject || !preheader || !body.some(line => line === "# FIMS Newsletter")) {
+    throw new Error("Expected Subject, Preview, and a FIMS Newsletter heading.");
+  }
+  if (!preview && /\b(?:TODO|TBD|EDITOR NOTE)\b|\[(?:add|replace|verify|editor|insert)\b/i.test(markdown)) {
+    throw new Error("Remove editorial placeholders before final rendering.");
+  }
+  const tokens = md.parse(body.join("\n"), {});
+  const blocks = [];
+  const isSection = token => token.type === "heading_open" && token.tag === "h2" && token.level === 0;
+  for (let i = 0; i < tokens.length; i++) {
+    if (isSection(tokens[i])) {
+      let next = i + 3;
+      while (next < tokens.length && !isSection(tokens[next])) next++;
+      const heading = tokens[i + 1].content;
+      if (next > i + 3 || heading === sections[0]) {
+        blocks.push({ heading, tokens: tokens.slice(i, next) });
+      }
+      i = next - 1;
+    } else {
+      if (!blocks.length) blocks.push({ tokens: [] });
+      blocks.at(-1).tokens.push(tokens[i]);
+    }
+  }
+  const [masthead, ...bodyBlocks] = blocks;
+  const notes = bodyBlocks.filter(block => block.heading === sections[0]);
+  if (notes.length > 1) throw new Error(`Use only one "${sections[0]}" section.`);
+  const note = notes[0];
+  const hasNote = note?.tokens.some((token, i) => token.type === "inline" &&
+    note.tokens[i - 1]?.type === "paragraph_open" &&
+    token.content.replace(/<!--[\s\S]*?-->/g, "").trim());
+  if (!preview && !hasNote) {
+    throw new Error(`Write a community note under "${sections[0]}" before exporting the final newsletter.`);
+  }
+  const notePrompt = "Write a short note here about the people behind FIMS: a community win, a member story, a thank-you, or one question for readers.";
+  const noteContent = hasNote ? note : {
+    heading: sections[0],
+    tokens: md.parse(`## ${sections[0]}\n\n**Editor to fill in.** ${notePrompt}`, {}),
+  };
+  const orderedBlocks = [noteContent, ...bodyBlocks.filter(block => block !== note)];
+  const styles = {
+    h1: "font-family:Georgia,serif;font-size:46px;line-height:1.05;margin:10px 0 12px;color:#ffffff",
+    h2: "font-family:Georgia,serif;margin:0 0 14px;font-size:26px;line-height:1.2;color:#09414a",
+    h3: "margin:18px 0 5px;font-size:17px;line-height:1.35;color:#213f4b",
+    p: "margin:0 0 12px;line-height:1.55",
+    a: "color:#0b535d;text-decoration:underline",
+    blockquote: "margin:14px 0;padding:12px 14px 1px;border-left:3px solid #d38b27;background:#ffffff",
+    ul: "margin:0 0 14px;padding-left:22px",
+    li: "padding:0 0 7px",
+  };
+  const mastheadStyles = {
+    ...styles,
+    p: "margin:0;color:#e4f0f1;font-size:16px;line-height:1.45",
+    a: "color:#ffffff;text-decoration:underline",
+  };
+  function styleTokens(items, activeStyles, calendarButton) {
+    for (const token of items) {
+      if (token.nesting === 1 && activeStyles[token.tag]) token.attrSet("style", activeStyles[token.tag]);
+      if (token.type === "image") throw new Error("This email renderer supports text and links, not images.");
+      if (token.type === "link_open") {
+        const href = token.attrGet("href");
+        if (!/^https:\/\/[^/?#]+/i.test(href)) throw new Error("Email links must be absolute HTTPS URLs.");
+        const url = new URL(href);
+        if (url.username || url.password) throw new Error("Email links must not contain credentials.");
+        if (calendarButton && href === calendarPage) {
+          token.attrSet("style", "display:inline-block;padding:10px 16px;background:#09414a;color:#ffffff;border-radius:6px;font-weight:bold;text-decoration:underline");
+        }
+      }
+      if (token.children) styleTokens(token.children, activeStyles, calendarButton);
+    }
+  }
+  function plainInline(inline) {
+    const parts = [];
+    const links = [];
+    for (const token of inline.children || []) {
+      if (token.type === "link_open") links.push(token.attrGet("href"));
+      if (token.type === "link_close") parts.push(` (${links.pop()})`);
+      if (["text", "code_inline", "html_inline"].includes(token.type)) parts.push(token.content);
+      if (["softbreak", "hardbreak"].includes(token.type)) parts.push("\n");
+    }
+    return parts.join("");
+  }
+  const footer = `Have a story, event, or question? [🐛 Open an issue](https://github.com/NOAA-FIMS/FIMS/issues/new/choose) or [✉️ contact us](https://noaa-fims.github.io/about/contact.html).\n\nFIMS newsletter`;
+  const unsubscribe = preview ? "Unsubscribe link added in Brevo" : "{{ unsubscribe }}";
+  const literalBraces = html => html.replace(/[{}]/g, brace => brace === "{" ? "&#123;" : "&#125;");
+  const renderTokens = (content, activeStyles = styles, calendarButton = false) => {
+    styleTokens(content, activeStyles, calendarButton);
+    return literalBraces(md.renderer.render(content, md.options, {}));
+  };
+  const panelStyles = {
+    [sections[0]]: "background:#fef9f2;border-top:5px solid #f5ae4b;padding:20px 20px 9px",
+    [sections[1]]: "background:#e4f0f1;border-left:4px solid #1c7d8b;padding:16px 16px 5px",
+    [sections[5]]: "background:#f7fafb;border:1px solid #bed9de;padding:16px 16px 5px",
+  };
+  const sectionIcons = new Map([
+    [sections[0], "&#x1F41F;"],
+    [sections[1], "&#x1F91D;"],
+    [sections[3], "&#x1F4AC;"],
+    ["Welcome to FIMS", "&#x1F44B;"],
+    [sections[5], "&#x1F4C5;"],
+  ]);
+  const sectionsHtml = orderedBlocks.map(({ heading, tokens: content }) => {
+    const panel = Object.hasOwn(panelStyles, heading) ? panelStyles[heading] : "border-top:1px solid #cfd5d8;padding-top:18px";
+    const icon = sectionIcons.get(heading);
+    const html = renderTokens(content, styles, heading === sections[5]);
+    const decorated = icon ? html.replace(/^<h2\b[^>]*>/, opening =>
+      `${opening}<span aria-hidden="true" style="font-size:0.85em;margin-right:8px">${icon}</span>`) : html;
+    return `<section style="margin:0 0 24px;${panel}">${decorated}</section>`;
+  });
+  const footerTokens = md.parse(footer, {});
+  return {
+    html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${literalBraces(escape(subject))}</title></head>
+<body style="margin:0;background:#ebeeef;color:#213f4b;font-family:Arial,sans-serif;font-size:16px;line-height:1.55">
+<span style="display:none;max-height:0;overflow:hidden;mso-hide:all">${literalBraces(escape(preheader))}</span>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ebeeef"><tr><td align="center" style="padding:14px 10px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;margin:auto;background:#ffffff;text-align:left;overflow-wrap:anywhere">
+${preview ? '<tr><td style="padding:9px 22px;background:#fdebd3;color:#573301;font-size:13px;font-weight:bold">Editorial preview — not ready to send.</td></tr>' : ""}
+<tr><td style="background:#09414a;border-bottom:6px solid #4896a1;padding:26px 22px 22px">
+<header><p style="margin:0;color:#bed9de;font-size:12px;letter-spacing:1.5px;font-weight:bold">FISHERIES INTEGRATED MODELING SYSTEM</p>${renderTokens(masthead.tokens, mastheadStyles)}</header>
+</td></tr>
+<tr><td style="padding:22px 22px 0"><main>${sectionsHtml.join("\n")}</main></td></tr>
+<tr><td style="background:#e4f0f1;padding:18px 22px;font-size:14px"><footer>${renderTokens(footerTokens)}${preview ? unsubscribe : `<a href="${unsubscribe}" style="${styles.a}">Unsubscribe</a>`}</footer></td></tr>
+</table></td></tr></table></body></html>\n`,
+    text: [subject, preheader, ...[masthead, ...orderedBlocks].flatMap(block => block.tokens.filter(t => t.type === "inline").map(plainInline)),
+      ...footerTokens.filter(t => t.type === "inline").map(plainInline), `Unsubscribe: ${unsubscribe}`].join("\n\n") + "\n",
+  };
+}
+
+async function output(dir, rendered, filename) {
+  await Promise.all([
+    fs.writeFile(path.join(dir, `${filename}.html`), rendered.html),
+    fs.writeFile(path.join(dir, `${filename}.txt`), rendered.text),
+  ]);
+}
+
+async function main() {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: { month: { type: "string" }, "send-date": { type: "string" }, out: { type: "string", default: "newsletter-output" } },
+  });
+  const [command, input] = positionals;
+  if (command === "render" && input && positionals.length === 2) {
+    const rendered = renderIssue(await fs.readFile(input, "utf8"));
+    await fs.mkdir(values.out, { recursive: true });
+    return output(values.out, rendered, "newsletter");
+  }
+  if (command !== "collect" || positionals.length !== 1) throw new Error("Use collect or render ISSUE.md with --out DIR.");
+  const period = windows(values.month, values["send-date"]);
+  if (!process.env.GH_TOKEN) throw new Error("A read-only GH_TOKEN is required to collect GitHub evidence.");
+  const { Octokit } = await import("@octokit/rest");
+  const warnings = [];
+  const notes = [];
+  const [data, events, posts] = await Promise.all([
+    collectGithub(new Octokit({ auth: process.env.GH_TOKEN, request: { timeout: 15000 } }), period.github, warnings, notes)
+      .catch(error => {
+        warnings.push(`GitHub collection failed (${error.status ? `HTTP ${error.status}` : error.message}).`);
+        return { changes: [], invitations: [], conversations: [] };
+      }),
+    fetchCalendar(period.calendar).catch(error => {
+      warnings.push(`Calendar unavailable (${error.message}); verify events manually.`);
+      return [];
+    }),
+    fetchBlog(period.month).catch(error => {
+      warnings.push(`FIMS blog unavailable (${error.message}); verify posts manually.`);
+      return [];
+    }),
+  ]);
+  const issue = draftIssue(period.month, data, events, posts);
+  await fs.mkdir(values.out, { recursive: true });
+  await Promise.all([
+    fs.writeFile(path.join(values.out, "issue.md"), issue),
+    fs.writeFile(path.join(values.out, "review.json"), JSON.stringify({
+      ...period, warnings, notes, calendarEventCount: events.length,
+      sources: Object.fromEntries(Object.entries({ ...data, blog: posts }).map(([section, items]) =>
+        [section, items.map(({ url, question, update, followUps, login, published }) => ({
+          url, questionUrl: question?.url, updateUrl: update?.url, followUps, login, published,
+        }))])),
+    }, null, 2) + "\n"),
+    output(values.out, renderIssue(issue, true), "preview"),
+  ]);
+  if (warnings.length) {
+    for (const warning of warnings) console.warn(warning);
+    process.exitCode = 2;
+  }
+}
+
+module.exports = { blogPosts, calendarEvents, collectGithub, draftIssue, renderIssue, windows };
+if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
